@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockViewer, viewport, leftPanel, rightPanel, toggle, settleLayout } from './viewer-fixture';
+import { mockViewer, openDetails, viewport, leftPanel, rightPanel, toggle, settleLayout } from './viewer-fixture';
 
 const active = (page: Page) => viewport(page).locator('[aria-current="true"]');
 const search = (page: Page) => page.getByRole('textbox', { name: 'Search', exact: true });
@@ -106,6 +106,23 @@ test('rows move by one and ten; global movement retains input selection and prev
   await expectActive(page, 1019n);
   await fixture.append(1);
   await expectActive(page, 1020n);
+});
+
+test('row details expose encoded columns and the full record as independent JSON trees', async ({ page }) => {
+  await mockViewer(page, { fields: { msg: '{"ports":[80,443]}', request: { host: 'example.test' }, stack: 2 } });
+  await openDetails(page);
+  const column = rightPanel(page).getByRole('tree', { name: 'Column msg' });
+  const entry = rightPanel(page).getByRole('tree', { name: 'Full log entry' });
+  await expect(column).toBeVisible();
+  await expect(entry.getByRole('treeitem', { name: 'stack: 2' })).toBeVisible();
+  const ports = column.getByRole('button', { name: /^ports:/ });
+  await ports.press('ArrowRight');
+  const port = column.getByRole('treeitem', { name: '1: 443' });
+  await expect(port).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(port).toBeHidden();
+  await entry.getByRole('button', { name: /^request:/ }).click();
+  await expect(entry.getByRole('treeitem', { name: 'host: "example.test"' })).toBeVisible();
 });
 
 test('jump validates positions, crosses virtual segments, and distinguishes result position from source ID', async ({ page }) => {

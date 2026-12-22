@@ -122,22 +122,20 @@ describe('column value lookup and formatting', () => {
     expect(formatColumnValue('not-a-date', 'local')).toBe('not-a-date');
   });
 
-  test('renders expanded structured values for row details', () => {
-    expect(formatDetailColumnValue({ host: 'example.test', secure: true })).toEqual({
-      text: '{\n  "host": "example.test",\n  "secure": true\n}',
-      kind: 'json',
-    });
-    expect(formatDetailColumnValue(['one', { nested: 2 }])).toEqual({
-      text: '[\n  "one",\n  {\n    "nested": 2\n  }\n]',
-      kind: 'json',
-    });
+  test('preserves structured values for row detail trees', () => {
+    const object = { host: 'example.test', secure: true };
+    const array = ['one', { nested: 2 }];
+    expect(formatDetailColumnValue(object)).toEqual({ kind: 'json', data: object });
+    expect(formatDetailColumnValue(array)).toEqual({ kind: 'json', data: array });
+    expect(formatDetailColumnValue(1788611696, 'iso')).toEqual({ kind: 'scalar', text: '2026-09-05T12:34:56.000Z' });
   });
 
-  test('prettifies encoded JSON containers without reinterpreting other strings', () => {
+  test('decodes JSON containers without reinterpreting other strings', () => {
     expect(formatDetailColumnValue(' {"host":"example.test","ports":[80,443]} ')).toEqual({
-      text: '{\n  "host": "example.test",\n  "ports": [\n    80,\n    443\n  ]\n}',
+      data: { host: 'example.test', ports: [80, 443] },
       kind: 'json',
     });
+    expect(formatDetailColumnValue('[null,false]')).toEqual({ kind: 'json', data: [null, false] });
     expect(formatDetailColumnValue('[broken')).toEqual({ text: '[broken', kind: 'scalar' });
     expect(formatDetailColumnValue('42')).toEqual({ text: '42', kind: 'scalar' });
     expect(formatDetailColumnValue('null')).toEqual({ text: 'null', kind: 'scalar' });

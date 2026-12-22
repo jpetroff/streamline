@@ -1,9 +1,11 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button';
+  import { JsonTreeView } from '$lib/components/ui/json-tree-view';
   import { StructuredList } from '$lib/components/ui/structured-list';
+  import ChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
   import X from '@tabler/icons-svelte-runes/icons/x';
-  import { formatColumnValue, formatDetailColumnValue, resolveRowColumnValue, type ColumnConfig } from '$lib/columns';
-  import type { LogRow } from '$lib/transport/types';
+  import { formatDetailColumnValue, resolveRowColumnValue, type ColumnConfig } from '$lib/columns';
+  import type { JSONValue, LogRow } from '$lib/transport/types';
 
   let {
     row,
@@ -19,6 +21,16 @@
 
   let fullEntry = $derived(formatDetailColumnValue(row?.fields ?? row?.message));
 </script>
+
+{#snippet jsonTree(data: JSONValue, label: string)}
+  {#key row?.id}
+    <JsonTreeView.Root {data} defaultExpandedDepth={1} lazyMount>
+      <JsonTreeView.Tree aria-label={label}>
+        {#snippet arrow()}<ChevronRight aria-hidden="true" />{/snippet}
+      </JsonTreeView.Tree>
+    </JsonTreeView.Root>
+  {/key}
+{/snippet}
 
 <div data-layout="frame" class="fill">
   <header data-layout="row wide between" class="bar">
@@ -38,14 +50,14 @@
       ]}>
         {#each columns as column, index (`${index}:${column.path}`)}
           {@const value = resolveRowColumnValue(row, column.path)}
-          {@const formatted = column.dateFormat === 'original'
-            ? formatDetailColumnValue(value)
-            : { text: formatColumnValue(value, column.dateFormat), kind: value === undefined ? 'absent' : 'scalar' }}
+          {@const formatted = formatDetailColumnValue(value, column.dateFormat)}
           <StructuredList.Row>
             <StructuredList.Cell column="name"><code class="muted">{column.path}</code></StructuredList.Cell>
             <StructuredList.Cell column="value">
               {#if formatted.kind === 'json'}
-                <pre>{formatted.text}</pre>
+                <div class="column-tree scroll">
+                  {@render jsonTree(formatted.data, `Column ${column.path}`)}
+                </div>
               {:else}
                 <code class:muted={formatted.kind === 'absent'}
                   aria-label={formatted.kind === 'absent' ? `${column.path}: not present` : undefined}>{formatted.text}</code>
@@ -56,7 +68,13 @@
       </StructuredList>
       <section data-layout="column" aria-labelledby="full-entry-heading">
         <h3 id="full-entry-heading">Full log entry</h3>
-        <pre data-layout="outer" data-spark-layer="0" class:plain={fullEntry.kind !== 'json'}>{fullEntry.text}</pre>
+        {#if fullEntry.kind === 'json'}
+          <div data-layout="outer" data-spark-layer="0">
+            {@render jsonTree(fullEntry.data, 'Full log entry')}
+          </div>
+        {:else}
+          <pre data-layout="outer" data-spark-layer="0">{fullEntry.text}</pre>
+        {/if}
       </section>
     {:else}
       <p role="status">{error ?? 'Loading row…'}</p>
@@ -65,7 +83,10 @@
 </div>
 
 <style>
-  code, .plain { white-space: pre-wrap; overflow-wrap: anywhere; }
+  code, pre, .fill :global([data-scope="json-tree-view"][data-part="item-text"]) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   pre { max-width: 100%; overflow: auto; }
-  :global(.spark-structured-list-cell) pre { max-height: 20rem; }
+  .column-tree { width: 100%; max-height: 20rem; }
 </style>

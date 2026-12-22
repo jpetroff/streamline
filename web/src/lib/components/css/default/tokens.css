@@ -566,10 +566,10 @@
     /* Box of an icon in the shared icon slot.
        Used by: data-slot="icon" in Button, Field and Select (base.css), Menu.Item icons,
        TreeView.BranchIndicator. */
-    --size-icon: 1.25rem;
+    --size-icon: 1.125rem;
     /* Box of a binary indicator. The switch track is two of these wide.
        Used by: RadioGroup.ItemControl, Switch.Thumb. */
-    --size-indicator: 1.125rem;
+    --size-indicator: 1rem;
     /* How much smaller the checkmark box is than --size-icon; the box stays centered in an
        icon-sized footprint (base.css).
        Used by: Checkbox.Control, the checkbox mark of Menu, Select, Combobox, Listbox and
@@ -577,7 +577,7 @@
     --size-checkmark-shrink: 4px;
     /* Text size inside controls; each component file also uses it as its base font size.
        Used by: Button label, Field.Input, Menu.Item. */
-    --font-size-control: 1rem;
+    --font-size-control: 0.875rem;
     /* Line height paired with the control text size.
        Used by: Button label, Field control icons beside a Field.Textarea, the base font of
        every component file. */
@@ -633,13 +633,13 @@
     /* Small print such as captions and counters, one scale step below body.
        Used by: small, figcaption and table caption (typography.css), Slider.MarkerGroup,
        Steps.Description. */
-    --font-size-caption: 0.875rem;
-    --line-height-caption: 1.125rem;
+    --font-size-caption: 0.8125rem;
+    --line-height-caption: 1rem;
     /* Running text; the page and every density scope start at this size.
        Used by: body and density scopes (typography.css), so p, li and spans
        inherit it. */
-    --font-size-body: 1rem;
-    --line-height-body: 1.375rem;
+    --font-size-body: 0.875rem;
+    --line-height-body: 1.25rem;
     /* Heading scale, from h1 (largest) to h6 (body size, set apart by weight).
        Used by: h1 to h6 and the .spark-text-h1 to .spark-text-h6 classes (typography.css). */
     --font-size-heading-1: 1.875rem;
@@ -665,8 +665,8 @@
     --size-icon: 1rem;
     --size-indicator: 0.875rem;
     --size-checkmark-shrink: 2px;
-    --font-size-control: 1rem;
-    --line-height-control: 1.125rem;
+    --font-size-control: 0.875rem;
+    --line-height-control: 1rem;
     --space-row-inline: calc(1.5 * var(--space-unit));
     --space-field-end: calc(var(--space-row-inline) / 2 + var(--size-border));
     --space-content-gap: var(--space-unit);
@@ -680,9 +680,9 @@
     --line-height-description: var(--line-height-caption);
     --space-layout-major: 0.75rem;
     --space-layout-minor: 0.375rem;
-    --font-size-caption: 0.875rem;
+    --font-size-caption: 0.8125rem;
     --line-height-caption: 1rem;
-    --font-size-body: 1rem;
+    --font-size-body: 0.875rem;
     --line-height-body: 1.25rem;
     --font-size-heading-1: 1.875rem;
     --line-height-heading-1: 2.25rem;

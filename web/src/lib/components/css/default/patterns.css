@@ -618,7 +618,7 @@
     gap: var(--s-tabs--gap, 0);
 
     &::before {
-      content: '';
+      /* content: ''; */
       position: absolute;
       inset-inline: 0;
       inset-block-end: 0;

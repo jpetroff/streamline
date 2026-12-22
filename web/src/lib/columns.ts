@@ -24,10 +24,11 @@ export interface DateFormatContext {
   timeZone?: string;
 }
 
-export interface FormattedDetailValue {
-  text: string;
-  kind: 'absent' | 'scalar' | 'json';
-}
+type JSONContainer = JSONValue[] | Record<string, JSONValue>;
+
+export type FormattedDetailValue =
+  | { kind: 'absent' | 'scalar'; text: string }
+  | { kind: 'json'; data: JSONContainer };
 
 /** Converts the line-oriented editor value into the ordered table columns. */
 export function parseColumnDraft(draft: string): string[] {
@@ -117,27 +118,30 @@ function formatDate(date: Date, format: Exclude<DateDisplayFormat, 'original'>, 
   return new Intl.DateTimeFormat(context.locales, options).format(date);
 }
 
-/** Produces the expanded representation used by the selected-row detail panel. */
-export function formatDetailColumnValue(value: JSONValue | undefined): FormattedDetailValue {
+/** Preserve structured data for the row detail tree and format only scalar values. */
+export function formatDetailColumnValue(
+  value: JSONValue | undefined,
+  dateFormat: DateDisplayFormat = 'original',
+): FormattedDetailValue {
   if (value === undefined) return { text: ABSENT_COLUMN_TEXT, kind: 'absent' };
   if (value !== null && typeof value === 'object') {
-    return { text: JSON.stringify(value, null, 2), kind: 'json' };
+    return { data: value, kind: 'json' };
   }
   if (typeof value === 'string') {
     const parsed = parseStructuredJSONString(value);
-    if (parsed !== undefined) return { text: JSON.stringify(parsed, null, 2), kind: 'json' };
+    if (parsed !== undefined) return { data: parsed, kind: 'json' };
   }
-  return { text: formatColumnValue(value), kind: 'scalar' };
+  return { text: formatColumnValue(value, dateFormat), kind: 'scalar' };
 }
 
 /** Recognizes encoded JSON containers without reinterpreting ordinary scalar strings. */
-function parseStructuredJSONString(value: string): JSONValue[] | { [key: string]: JSONValue } | undefined {
+function parseStructuredJSONString(value: string): JSONContainer | undefined {
   const trimmed = value.trim();
   if (!(trimmed.startsWith('{') || trimmed.startsWith('['))) return undefined;
   try {
     const parsed: unknown = JSON.parse(trimmed);
     if (parsed !== null && typeof parsed === 'object') {
-      return parsed as JSONValue[] | { [key: string]: JSONValue };
+      return parsed as JSONContainer;
     }
   } catch {
     // Malformed JSON-looking strings remain exactly as logged.

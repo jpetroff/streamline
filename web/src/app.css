@@ -1,5 +1,7 @@
 @layer reset, spark.tokens, spark.base, spark.components;
 @import "./lib/components/css/default/index.css";
+@import "./lib/components/ui/fonts/fonts.css";
+@import "./lib/custom.css";
 
 @layer reset {
   *, *::before, *::after { box-sizing: border-box; }
@@ -42,10 +44,11 @@ pre, .spark-field-textarea { font: var(--font-size-caption)/var(--line-height-bo
   inset: 0;
   overflow: hidden;
   padding-block: var(--space-content-gap);
-  text-align: center;
+  padding-inline: 0 var(--space-content-gap);
+  text-align: right;
   font: var(--font-size-caption)/var(--line-height-body) var(--font-family-mono);
   color: var(--color-text-secondary);
   user-select: none;
 }
-.gutter > div { height: var(--line-height-body); }
+.gutter > div { height: var(--line-height-body); width: 3ch; }
 .line-numbers + textarea { resize: none; }

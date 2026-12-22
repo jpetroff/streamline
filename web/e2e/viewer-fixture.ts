@@ -1,8 +1,8 @@
 import { expect, type Page } from '@playwright/test';
-import type { APIErrorBody, InputKind, QuerySpec, QueryEvent, QueryState, Session, Snapshot } from '../src/lib/transport/types';
+import type { APIErrorBody, InputKind, LogRow, QuerySpec, QueryEvent, QueryState, Session, Snapshot } from '../src/lib/transport/types';
 
 /** Deterministic HTTP/SSE boundary; production components and controller run unchanged. */
-export async function mockViewer(page: Page, options: { kind?: InputKind; count?: number | bigint; connecting?: boolean; idStride?: number } = {}) {
+export async function mockViewer(page: Page, options: { kind?: InputKind; count?: number | bigint; connecting?: boolean; idStride?: number; fields?: LogRow['fields'] } = {}) {
   let count = BigInt(options.count ?? 1000);
   let queryNumber = 0;
   let queryId = 'query-1';
@@ -61,7 +61,7 @@ export async function mockViewer(page: Page, options: { kind?: InputKind; count?
       return route.fulfill({ json: { snapshot, offset: String(offset), rows: Array.from({ length }, (_, i) => ({
         id: String((offset + BigInt(i + 1)) * BigInt(options.idStride ?? 1)), timestamp: '2026-09-07T12:00:00Z', severity: 'info',
         message: `Log entry ${offset + BigInt(i + 1)}: ` + 'message text '.repeat(12), sourceFormat: 'json',
-        fields: { extra1: 'one', extra2: 'two', extra3: 'three', extra4: 'four', extra5: 'final column' },
+        fields: options.fields ?? { extra1: 'one', extra2: 'two', extra3: 'three', extra4: 'four', extra5: 'final column' },
       })) } });
     }
     if (route.request().method() === 'POST') {

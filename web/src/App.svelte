@@ -2,6 +2,7 @@
   import { Button } from '$lib/components/ui/button';
   import { Field } from '$lib/components/ui/field';
   import { NativeSelect, Textarea } from '$lib/components/ui/input';
+  import { Select } from '$lib/components/ui/select';
   import { Tabs } from '$lib/components/ui/tabs';
   import { onMount, tick } from 'svelte';
   import type { SourceMode } from '$lib/transport/types';
@@ -12,6 +13,11 @@
   import { configurationFromPreferences, HTTPConfigurationAPI } from '$lib/configurations';
   import { HTTPSourceAPI } from '$lib/transport/sources';
   import { TabController, commandPreferences, type TabState } from '$lib/tabs';
+
+  // Icon import
+  import { 
+    IconTerminal 
+  } from '@tabler/icons-svelte';
 
   const keyboard = provideKeyboard();
   const api = new HTTPSourceAPI();
@@ -91,38 +97,48 @@
   onValueChange={({ value }) => selectTab(value)}
   onFocusChange={({ focusedValue }) => selectTab(focusedValue)}
   ids={{ trigger: id => `source-tab-${id}`, content: id => `source-panel-${id}` }}>
-  <header data-layout="wide row" data-spark-layer="1" class="bar" aria-label="Application toolbar">
+  <header data-layout="row" data-spark-layer="1" class="bar" aria-label="Application toolbar">
     <SourceTabs tabs={tabState.tabs} selected={tabState.selected} onOpen={() => void openTab()} onClose={id => tabs.close(id)} />
     <ConfigurationSettings capture={captureConfiguration} onLoad={loadConfiguration} />
   </header>
   <Tabs.Content value={selected.id} data-layout="frame grow" class="source-panel">
-    <div role="group" aria-label="Source controls" data-layout="wide row" class="bar">
+    <!-- <div role="group" aria-label="Source controls" data-layout="wide row" class="bar">
       <label for="input-source" class="muted">Input source</label>
       <NativeSelect id="input-source" value={selected.id === 'stdin' ? 'stdin' : 'command'}
         disabled={selected.id === 'stdin' || !!selected.pending} parts={{ control: { class: 'source-select' } }}>
         {#if selected.id === 'stdin'}<option value="stdin">stdin</option>{:else}<option value="command">command</option><option value="file" disabled>file</option>{/if}
       </NativeSelect>
-    </div>
+    </div> -->
     {#if selected.id !== 'stdin'}
-      <form data-layout="wide column" class="bar" aria-label="Run command" onsubmit={event => { event.preventDefault(); run(); }}>
-        <div data-layout="row wrap end">
-          <Textarea id="command-input" aria-label="Command" bind:ref={commandInput} value={selected.command}
-            oninput={event => tabs.patch(selected.id, { command: event.currentTarget.value })}
-            rows={2} placeholder="ssh -o BatchMode=yes host 'journalctl -f -o json --no-pager'" spellcheck={false}
-            parts={{ control: { class: 'command-editor' } }} />
-          <Field>
-            {#snippet label()}Output mode{/snippet}
-            <NativeSelect value={selected.mode} onchange={event => tabs.patch(selected.id, { mode: event.currentTarget.value as SourceMode })}>
-              <option value="auto">Auto</option><option value="text">Text</option><option value="json-document">JSON document</option>
-            </NativeSelect>
-          </Field>
-          <Button type="submit" disabled={!!selected.pending || !selected.command.trim()}>{selected.pending === 'run' ? 'Starting…' : 'Run'}</Button>
+      <form data-layout="wide column" data-spark-layer="1" class="bar" aria-label="Run command" onsubmit={event => { event.preventDefault(); run(); }}>
+        <Textarea id="command-input" aria-label="Command" bind:ref={commandInput} value={selected.command}
+          oninput={event => tabs.patch(selected.id, { command: event.currentTarget.value })}
+          rows={2} placeholder="ssh -o BatchMode=yes host 'journalctl -f -o json --no-pager'" spellcheck={false}
+          parts={{ control: { class: 'command-editor' } }} />
+        <div data-layout="row">
+          <Button type="submit" disabled={!!selected.pending || !selected.command.trim()}>
+            {selected.pending === 'run' ? 'Starting…' : 'Run'}
+            <kbd>⌘+Enter</kbd>
+          </Button>
+          <!-- <Select value={selected.mode} onchange={event => tabs.patch(selected.id, { mode: event.currentTarget.value as SourceMode })}>
+            <option value="auto">Auto</option><option value="text">Text</option><option value="json-document">JSON document</option>
+          </Select> -->
+          <Select 
+            value={selected.mode} 
+            onchange={event => tabs.patch(selected.id, { mode: event.currentTarget.value as SourceMode })}
+            items={[
+              { value: 'auto', label: 'Auto'},
+              { value: 'text', label: 'Text'},
+              { value: 'json-document', label: 'JSON document'}
+            ]}
+          />
+          <p class="muted">&nbsp;{selected.mode === 'auto' ? 'Auto detects structured logs; plain output appears when the command ends. Choose Text to view every line live.' : selected.mode === 'json-document' ? 'JSON document displays one row per object after the complete input is validated at EOF.' : 'Text displays each output line immediately.'}</p>
         </div>
-        <p class="muted">{selected.mode === 'auto' ? 'Auto detects structured logs; plain output appears when the command ends. Choose Text to view every line live.' : selected.mode === 'json-document' ? 'JSON document displays one row per object after the complete input is validated at EOF.' : 'Text displays each output line immediately.'}</p>
       </form>
     {/if}
     {#if selected.info?.kind === 'command'}
-      <div data-layout="wide row" class="bar" aria-label="Command controls">
+      <div data-layout="wide row" class="bar" data-spark-layer="1" aria-label="Command controls">
+        <IconTerminal stroke={2} data-role="standalone-icon" />
         <code data-layout="grow" class="truncate" title={selected.info.command}>{selected.info.command}</code>
         <span role="status">{selected.info.state}{selected.info.exitCode !== undefined && selected.info.exitCode >= 0 ? ` · exit ${selected.info.exitCode}` : ''}</span>
         {#if running}<Button variant="outline" disabled={!!selected.pending || selected.info.state === 'stopping'} onclick={() => void tabs.stop(selected.id)}>Stop</Button>{/if}
@@ -147,5 +163,5 @@
 <style>
   :global(.source-panel) { padding: 0; }
   :global(.source-select) { inline-size: 9rem; }
-  :global(.command-editor) { flex: 1 1 16rem; }
+  /* :global(.command-editor) { flex: 1 1 16rem; } */
 </style>

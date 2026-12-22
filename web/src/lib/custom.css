@@ -1,0 +1,14 @@
+@layer spark.base {
+	:where([data-layout~='nav-header']) {
+		padding-block: var(--space-layout-minor) 0;
+		padding-inline: var(--space-layout-minor);
+	}
+
+	:where([data-role="standalone-icon"]) {
+		block-size: var(--size-icon);
+	}
+
+	:where(tr[data-table='row']:last-child) {
+		border-bottom: none;
+	}
+}
