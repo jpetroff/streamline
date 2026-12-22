@@ -249,8 +249,8 @@
     [aria-disabled='true']
   ) {
     /* background, not background-color: it also clears the default variant's gradient. */
-    background: var(--color-background-disabled);
-    border-color: var(--color-border-disabled);
+    background: transparent;
+    border-color: transparent;
   }
 
   :where(.spark-button-inline):where(:disabled, [data-disabled], [aria-disabled='true'])::before {
@@ -262,5 +262,25 @@
   }
   :where(.spark-button-label:last-child) {
     padding-right: var(--space-content-gap);
+  }
+
+  :where(.spark-button-outline:hover, .spark-button-ghost:hover):where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+    position: relative;
+    &::before {
+      content: '';
+      pointer-events: none;
+      z-index: 10;
+      mask-image: var(--s-mask-tl), var(--s-mask-bl), var(--s-mask-br), var(--s-mask-tr);
+      position: absolute;
+      background-color: var(--color-icon-default);
+      mask-size: 8px 8px;
+      mask-repeat: no-repeat;
+      inset: -1px;
+      mask-position:
+        0px 0px,
+        0px 100%,
+        100% 100%,
+        100% 0px;
+    }
   }
 }
