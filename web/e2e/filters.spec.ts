@@ -1,6 +1,37 @@
 import { expect, test } from '@playwright/test';
 import { mockViewer } from './viewer-fixture';
 
+test('sidebar help shows the relevant instructions alongside the same sample', async ({ page }) => {
+  const fields = { request: { host: 'example.com' } };
+  await mockViewer(page, { fields });
+  await expect(page.getByRole('table')).toHaveAttribute('aria-busy', 'false');
+  const sidebar = page.getByRole('region', { name: 'Column configuration' });
+  const panel = page.getByRole('dialog', { name: 'Sample log entry' });
+  const columns = sidebar.getByRole('button', { name: 'Sample log entry for columns' });
+  const filters = sidebar.getByRole('button', { name: 'Sample log entry for filters' });
+  await expect(sidebar).not.toContainText('Enter one field per line');
+  await columns.click();
+  await expect(panel).toContainText('Enter one field per line');
+  await sidebar.getByLabel('Column paths').click();
+  await expect(panel).toBeVisible();
+  await filters.click();
+  await expect(panel).toHaveCount(1);
+  await expect(panel).toContainText('All conditions must match');
+  await expect(panel.getByRole('region', { name: 'Sample JSON log entry' })).toHaveText(JSON.stringify(fields, null, 2));
+  await filters.click();
+  await expect(panel).toBeHidden();
+  await columns.click();
+  await panel.getByRole('button', { name: 'Close sample log entry' }).click();
+  await expect(panel).toBeHidden();
+  await expect(columns).toBeFocused();
+  await sidebar.getByRole('button', { name: 'Import JSON' }).click();
+  await expect(page.getByLabel('Filter JSON', { exact: true })).toBeFocused();
+  const guidance = page.getByText('Import replaces your draft.', { exact: false });
+  await expect(guidance).toBeHidden();
+  await page.getByRole('button', { name: 'Import help' }).click();
+  await expect(guidance).toBeVisible();
+});
+
 test('negative operators validate and submit text and numeric values from the builder', async ({ page }) => {
   const fixture = await mockViewer(page);
   await expect(page.getByRole('table')).toHaveAttribute('aria-busy', 'false');
@@ -10,25 +41,29 @@ test('negative operators validate and submit text and numeric values from the bu
   const value = page.getByRole('textbox', { name: 'Value for filter 1' });
   const apply = page.getByRole('region', { name: 'Filters', exact: true }).getByRole('button', { name: 'Apply', exact: true });
 
-  await operator.selectOption({ label: 'Does not match regex' });
+  async function choose(label: string) {
+    await operator.click();
+    await page.getByRole('option', { name: label, exact: true }).click();
+  }
+  await choose('Does not match regex');
   await expect(value).toHaveAttribute('placeholder', '^error|timeout$');
   await value.fill('[');
   await expect(value).toHaveAttribute('aria-invalid', 'true');
   await expect(apply).toBeDisabled();
-  await operator.selectOption({ label: 'Does not contain' });
+  await choose('Does not contain');
   await expect(value).toHaveAttribute('aria-invalid', 'false');
 
   const cases = [
-    { op: 'not_contains', value: '[' },
-    { op: 'neq', value: 'error' },
-    { op: 'not_regex', value: '^debug|trace$' },
-    { op: 'not_gt', value: 10.5 },
-    { op: 'not_gte', value: 10.5 },
-    { op: 'not_lt', value: 10.5 },
-    { op: 'not_lte', value: 10.5 },
+    { label: 'Does not contain', op: 'not_contains', value: '[' },
+    { label: 'Is not equal', op: 'neq', value: 'error' },
+    { label: 'Does not match regex', op: 'not_regex', value: '^debug|trace$' },
+    { label: 'Not greater than', op: 'not_gt', value: 10.5 },
+    { label: 'Not greater or equal', op: 'not_gte', value: 10.5 },
+    { label: 'Not less than', op: 'not_lt', value: 10.5 },
+    { label: 'Not less or equal', op: 'not_lte', value: 10.5 },
   ];
-  for (const condition of cases) {
-    await operator.selectOption(condition.op);
+  for (const { label, ...condition } of cases) {
+    await choose(label);
     if (typeof condition.value === 'number') {
       await expect(value).toHaveAttribute('inputmode', 'decimal');
       await value.fill('');

@@ -26,13 +26,13 @@ async function expectPanelLayout(page: Page) {
     });
     return {
       panels, height: innerHeight,
-      sourceControls: rect('[aria-label="Source controls"]'),
+      appToolbar: rect('[aria-label="Application toolbar"]'),
       table: rect('[role="table"]'), toolbar: rect('[aria-label="Table toolbar"]'),
       search: rect('[aria-label="General search"]'), input: rect('#general-search'),
     };
   });
   for (const panel of layout.panels.filter(panel => !panel.hidden)) {
-    expect(panel.rect.top).toBe(layout.sourceControls.bottom);
+    expect(panel.rect.top).toBe(layout.appToolbar.bottom);
     expect(panel.rect.bottom).toBe(layout.height);
   }
   expect(layout.panels[0].background).toBe(layout.panels[1].background);
@@ -91,6 +91,74 @@ async function expectContainedScrollbars(page: Page, leftOpen: boolean, rightOpe
   expect(await tailGap(page)).toBeLessThanOrEqual(1);
   return bounds.width / bounds.totalWidth;
 }
+
+test('compact row details wrap long values and keep the header visible while scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  const trace = 'a'.repeat(160);
+  await mockViewer(page, { fields: { msg: JSON.stringify({ status: 200, trace }), status: 200, trace } });
+  await openDetails(page);
+  const panel = rightPanel(page);
+  const contents = panel.getByRole('region', { name: 'Row contents' });
+  for (const name of ['Column msg', 'Full log entry']) {
+    const item = panel.getByRole('tree', { name }).getByRole('treeitem', { name: 'status: 200', exact: true });
+    await expect(item).toBeVisible();
+    expect(await item.evaluate(element => element.clientHeight)).toBeLessThanOrEqual(20);
+  }
+  await page.getByRole('separator', { name: 'Resize row details' }).press('Home');
+  await settleLayout(page);
+  const close = panel.getByRole('button', { name: 'Close row details' });
+  const position = await close.boundingBox();
+  await contents.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  expect(await contents.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  expect(await contents.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
+  expect(await close.boundingBox()).toEqual(position);
+});
+
+test('only filter conditions scroll, leaving Apply and the footer in place', async ({ page }) => {
+  await mockViewer(page);
+  const filters = page.getByRole('region', { name: 'Filters', exact: true });
+  const conditions = filters.getByRole('region', { name: 'Filter conditions' });
+  const add = filters.getByRole('button', { name: 'Add filter' });
+  const apply = filters.getByRole('button', { name: 'Apply' });
+  const initial = [await apply.boundingBox(), await add.boundingBox()];
+  for (let i = 0; i < 9; i++) await add.click();
+  await expect(filters.getByLabel('Field for filter 9')).toBeInViewport();
+  expect(await conditions.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  expect([await apply.boundingBox(), await add.boundingBox()]).toEqual(initial);
+  await conditions.evaluate(element => { element.scrollTop = 0; });
+  await expect(filters.getByLabel('Field for filter 1')).toBeInViewport();
+  for (const name of ['Add filter', 'Import JSON', 'Copy JSON', 'Clear all']) {
+    await expect(filters.getByRole('button', { name })).toBeInViewport();
+  }
+  const operator = filters.getByRole('combobox', { name: 'Operator for filter 1' });
+  await operator.click();
+  const options = page.getByRole('listbox', { name: 'Filter operators' }).getByRole('option');
+  await expect(options).toHaveCount(14);
+  const [first, second] = await options.evaluateAll(items => items.slice(0, 2).map(item => item.getBoundingClientRect()));
+  expect(first.y).toBe(second.y);
+  expect(first.x).toBeLessThan(second.x);
+  await page.keyboard.press('Escape');
+  await expect(operator).toBeFocused();
+});
+
+test('filter actions fit the sidebar at narrow widths', async ({ page }) => {
+  await mockViewer(page);
+  const sidebar = page.getByRole('region', { name: 'Column configuration' });
+  await sidebar.getByRole('button', { name: 'Add filter' }).click();
+  await sidebar.getByLabel('Field for filter 1').fill('request.host');
+  await sidebar.getByRole('combobox', { name: 'Operator for filter 1' }).click();
+  await page.getByRole('option', { name: 'Does not match regex' }).click();
+  await sidebar.getByLabel('Value for filter 1').fill('example.com');
+  for (const width of [720, 390, 320]) {
+    await page.setViewportSize({ width, height: 560 });
+    await settleLayout(page);
+    const conditions = sidebar.getByRole('region', { name: 'Filter conditions' });
+    expect(await conditions.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
+    await expect(sidebar.getByRole('button', { name: 'Add filter' })).toBeInViewport();
+  }
+  await sidebar.getByRole('button', { name: 'Remove filter 1' }).click();
+  await expect(sidebar.getByRole('button', { name: 'Add filter' })).toBeFocused();
+});
 
 test('both scrollbar tracks and header alignment survive every panel combination', async ({ page }) => {
   await mockViewer(page);

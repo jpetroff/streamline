@@ -2,7 +2,7 @@
   import { Button } from '$lib/components/ui/button';
   import { Textarea } from '$lib/components/ui/input';
   import FilterEditor from './FilterEditor.svelte';
-  import SampleLogPopover from './SampleLogPopover.svelte';
+  import SampleLogPanel from './SampleLogPanel.svelte';
   import { registerCommand } from '$lib/keyboard-context';
   import { untrack, tick } from 'svelte';
   import { findSampleFields, parseColumnDraft } from '$lib/columns';
@@ -31,6 +31,7 @@
 
   let draft = $state(untrack(() => appliedColumns.join('\n')));
   let gutterElement = $state<HTMLDivElement>();
+  let activeHelp = $state<'columns' | 'filters'>();
   let sampleGeneration = $state('');
   let sampleFields = $state<Record<string, JSONValue>>();
 
@@ -64,33 +65,43 @@
   }
 </script>
 
-<section data-layout="outer column" class="fill scroll" aria-label="Column configuration">
+<section data-layout="outer column" class="sidebar fill" aria-label="Column configuration">
   <div bind:this={columnScope} data-layout="column">
-    <div data-layout="row"><h2>Columns</h2><SampleLogPopover fields={sampleFields} {viewer} context="columns" /></div>
-    <p id="columns-help" class="muted">
-      Enter one field per line. <code>timestamp</code>, <code>severity</code>, and <code>message</code> use normalized values.
-      Dot notation selects nested JSON fields such as <code>request.host</code>.
-    </p>
+    <div data-layout="row wrap">
+      <h2>Columns</h2>
+      <SampleLogPanel bind:active={activeHelp} fields={sampleFields} {viewer} context="columns" />
+      <Button data-layout="push" onclick={applyColumns} aria-keyshortcuts={keyboard.aria('Mod+Enter')}
+        title={keyboard.label('Mod+Enter')} disabled={!canApply}>Apply</Button>
+    </div>
     <Textarea id="column-paths" aria-label="Column paths" bind:ref={textarea} bind:value={draft}
       aria-keyshortcuts={keyboard.aria('Mod+B')} title={`Column paths (${keyboard.label('Mod+B')})`}
-      onscroll={syncLineNumbers} wrap="off" spellcheck={false} rows={8}
-      aria-describedby="columns-help columns-validation" parts={{ startSlot: { class: 'line-numbers' } }}>
+      onscroll={syncLineNumbers} wrap="off" spellcheck={false} rows={6}
+      aria-invalid={draftColumns.length === 0} aria-describedby="columns-validation"
+      parts={{ startSlot: { class: 'line-numbers' } }}>
       {#snippet startSlot()}
         <div bind:this={gutterElement} class="gutter" aria-hidden="true">
           {#each Array(lineCount) as _, index}<div>{index + 1}</div>{/each}
         </div>
       {/snippet}
     </Textarea>
-    <div data-layout="row between">
-      <p id="columns-validation" class="error" aria-live="polite">
-        {draftColumns.length === 0 ? 'Enter at least one column.' : ''}
-      </p>
-      <Button onclick={applyColumns} aria-keyshortcuts={keyboard.aria('Mod+Enter')}
-        title={keyboard.label('Mod+Enter')} disabled={!canApply}>Apply</Button>
-    </div>
+    <p id="columns-validation" class="error" aria-live="polite">{draftColumns.length === 0 ? 'Enter at least one column.' : ''}</p>
   </div>
 
   <FilterEditor applied={viewer.displayed?.filter ?? initialFilter} pending={viewer.pending !== undefined} disabled={viewer.session?.inputKind !== 'records'} onApply={onApplyFilters}>
-    {#snippet helper()}<SampleLogPopover fields={sampleFields} {viewer} context="filters" />{/snippet}
+    {#snippet helper()}<SampleLogPanel bind:active={activeHelp} fields={sampleFields} {viewer} context="filters" />{/snippet}
   </FilterEditor>
 </section>
+
+<style>
+  .sidebar { gap: var(--space-section-gap); container-type: inline-size; }
+  .sidebar :global(#column-paths) { max-block-size: 24dvh; }
+  .sidebar :global(.line-numbers) { border: 0; inline-size: 3ch; }
+  .gutter > div { width: auto; }
+  #columns-validation:empty { display: none; }
+  @media (max-width: 32rem) {
+    .sidebar { padding-inline: var(--space-content-gap); }
+  }
+  @container (width < 8rem) {
+    .sidebar :global(.line-numbers) { display: none; }
+  }
+</style>

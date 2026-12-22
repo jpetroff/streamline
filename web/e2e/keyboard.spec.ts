@@ -183,7 +183,7 @@ test('slow navigation cannot replace a newer target or steal editor focus', asyn
   await expect(search(page)).toBeFocused();
 });
 
-test('modal import owns shortcuts and popovers dismiss before global focus changes', async ({ page }) => {
+test('modal import owns shortcuts and floating help dismisses before global focus changes', async ({ page }) => {
   await mockViewer(page);
   await expectActive(page, 999n);
   await page.getByRole('button', { name: 'Sample log entry for columns' }).click();
