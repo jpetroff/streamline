@@ -1,0 +1,55 @@
+/*
+ * DateInput: editable date segments inside a field box.
+ * Parts: Root, Label, Control, SegmentGroup, Segment
+ */
+@layer spark.components {
+  :where([data-scope='date-input'][data-part='root']) {
+    display: grid;
+    gap: var(--space-field-gap);
+    /* Rows keep their height when a parent stretches the root, such as a form grid
+       row beside a taller field; the label stays next to its control. */
+    align-content: start;
+    min-inline-size: 0;
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='date-input'][data-part='label']) {
+    font-weight: var(--font-weight-label);
+    color: var(--color-text-primary);
+  }
+
+  /* Box, row, hover, invalid, focus ring and disabled state: field surface and field control
+     (patterns.css). The box hugs its segments. */
+  :where([data-scope='date-input'][data-part='control']) {
+    inline-size: fit-content;
+  }
+
+  :where([data-scope='date-input'][data-part='segment-group']) {
+    display: inline-flex;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-scope='date-input'][data-part='segment']) {
+    padding-inline: calc(var(--space-unit) / 2);
+    border-radius: calc(var(--radius-control) / 2);
+    caret-color: transparent;
+    outline: none;
+  }
+
+  :where([data-scope='date-input'][data-part='segment']):where(
+    [data-placeholder-shown],
+    [data-type='literal']
+  ) {
+    color: var(--color-text-placeholder);
+  }
+
+  :where([data-scope='date-input'][data-part='segment']):where(:focus) {
+    background-color: var(--color-background-selected);
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='date-input'][data-part='segment']):where([data-disabled]) {
+    color: var(--color-text-disabled);
+  }
+}

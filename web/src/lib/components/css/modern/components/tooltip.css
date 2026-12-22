@@ -1,0 +1,25 @@
+/*
+ * Tooltip: a small raised label with an arrow.
+ * Parts: Root, Trigger, Positioner, Content, Arrow
+ * The trigger has no look of its own: it is the element you pass, or plain text.
+ */
+@layer spark.components {
+  /* Overlay panel (patterns.css) with a control radius and caption text. */
+  :where([data-scope='tooltip'][data-part='content']) {
+    max-inline-size: min(18rem, var(--available-width, 100vw));
+    padding: var(--space-unit) var(--space-content-gap);
+    border-radius: var(--radius-control);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-control);
+  }
+
+  :where([data-scope='tooltip'][data-part='arrow']) {
+    --arrow-size: calc(2 * var(--space-unit));
+    --arrow-background: var(--color-background-surface);
+  }
+
+  :where([data-scope='tooltip'][data-part='arrow-tip']) {
+    border-block-start: var(--size-border) solid var(--color-border-divider);
+    border-inline-start: var(--size-border) solid var(--color-border-divider);
+  }
+}

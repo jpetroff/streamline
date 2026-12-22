@@ -1,0 +1,70 @@
+/*
+ * Marquee: a clipped strip of repeating chips with faded edges.
+ * Parts: Root, Viewport, Content, Item, Edge
+ */
+@layer spark.components {
+  :where([data-scope='marquee'][data-part='root']) {
+    inline-size: 100%;
+    color: var(--color-text-primary);
+
+    &:where([data-orientation='vertical']) {
+      block-size: 12rem;
+    }
+  }
+
+  :where([data-scope='marquee'][data-part='item']) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-content-gap);
+    min-block-size: var(--size-row-min);
+    padding-inline: var(--space-row-inline);
+    border: var(--size-border) solid var(--color-border-divider);
+    border-radius: var(--radius-control);
+    background-color: var(--color-background-neutral);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  /* Each edge fades from --s-marquee--edge (the surface behind the strip) to transparent. */
+  :where([data-scope='marquee'][data-part='edge']) {
+    &:where([data-side='start'], [data-side='end']) {
+      inline-size: 15%;
+    }
+
+    &:where([data-side='top'], [data-side='bottom']) {
+      block-size: 15%;
+    }
+
+    &:where([data-side='start']:not([dir='rtl']), [data-side='end'][dir='rtl']) {
+      background: linear-gradient(
+        to right,
+        var(--s-marquee--edge, var(--color-background-surface)),
+        transparent
+      );
+    }
+
+    &:where([data-side='end']:not([dir='rtl']), [data-side='start'][dir='rtl']) {
+      background: linear-gradient(
+        to left,
+        var(--s-marquee--edge, var(--color-background-surface)),
+        transparent
+      );
+    }
+
+    &:where([data-side='top']) {
+      background: linear-gradient(
+        to bottom,
+        var(--s-marquee--edge, var(--color-background-surface)),
+        transparent
+      );
+    }
+
+    &:where([data-side='bottom']) {
+      background: linear-gradient(
+        to top,
+        var(--s-marquee--edge, var(--color-background-surface)),
+        transparent
+      );
+    }
+  }
+}

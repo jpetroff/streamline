@@ -1,0 +1,81 @@
+/*
+ * TreeView: nested rows. BranchControl and Item are data-combo blocks: the branch indicator
+ * and row icon in the leading slot, the text in the mid slot. Font, focus ring, disabled text,
+ * disabled icons and the indicator's icon box come from patterns.css, combo.css and base.css.
+ */
+@layer spark.components {
+  :where([data-scope='tree-view'][data-part='root']) {
+    min-inline-size: 0;
+  }
+
+  :where([data-scope='tree-view'][data-part='label']) {
+    display: block;
+    font-weight: var(--font-weight-title);
+    margin-block-end: var(--space-list-inset);
+  }
+
+  /* Rows are interactive rows (patterns.css); a selected one is set in the title weight. */
+  :where(
+    [data-scope='tree-view'][data-part='branch-control'],
+    [data-scope='tree-view'][data-part='item']
+  ):where([data-selected]) {
+    font-weight: var(--font-weight-title);
+  }
+
+  /* A branch shares its fill with the action beside its button. */
+  :where([data-slot='tree-branch-row']) {
+    display: flex;
+    align-items: center;
+
+    & > :where([data-combo~='block']) {
+      flex: 1;
+      background-color: transparent;
+    }
+
+    & > :where([data-combo~='trailing']):not(:empty) {
+      margin-inline-end: calc(
+        var(--s-combo--padding-inline, var(--space-row-inline)) + var(--size-border)
+      );
+    }
+  }
+
+  :where([data-scope='tree-view'][data-part='item']) > :where([data-combo~='trailing']:empty) {
+    display: none;
+  }
+
+  /* A leaf reserves the branch indicator's width, so branch and leaf icons share a column.
+     Loading placeholder rows (Skeleton.Item) line up with leaves the same way. */
+  :where(
+    [data-scope='tree-view'][data-part='item'],
+    [data-scope='tree-view'] [data-skeleton='item']
+  ) {
+    padding-inline-start: calc(
+      var(--s-combo--padding-inline, var(--space-row-inline)) + var(--size-icon) +
+        var(--s-combo--gap, var(--space-content-gap))
+    );
+  }
+
+  /* Each level indents by one indicator column, as do the placeholder rows of a branch whose
+     children are loading (they sit beside its still-closed content). */
+  :where(
+    [data-scope='tree-view'][data-part='branch-content'],
+    [data-scope='tree-view'] [data-skeleton-group]
+  ) {
+    padding-inline-start: var(--space-tree-indent);
+  }
+
+  :where([data-scope='tree-view'][data-part='branch-indicator']) {
+    color: var(--color-icon-muted);
+    /* Turns on the same beat as the branch opening (disclosure motion, motion.css). */
+    transition: transform var(--duration-disclosure) var(--ease-enter);
+
+    /* Reduced motion: it turns at once, like the other disclosure indicators. */
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: 0ms;
+    }
+  }
+
+  :where([data-scope='tree-view'][data-part='branch-indicator']):where([data-state='open']) {
+    transform: rotate(90deg);
+  }
+}

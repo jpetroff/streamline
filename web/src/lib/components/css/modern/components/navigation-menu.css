@@ -1,0 +1,72 @@
+/*
+ * NavigationMenu: top-level triggers and links; panels of described links.
+ * Parts: Root, List, Item, Trigger, Link, Content, Indicator, Viewport
+ * Triggers are Buttons (variant="ghost", button.css) whose end icon turns while their panel
+ * is open. Links are data-combo blocks (icon, text). Font, focus ring, disabled text,
+ * disabled icons and the Viewport surface come from patterns.css, combo.css and base.css.
+ */
+@layer spark.components {
+  :where([data-scope='navigation-menu'][data-part='root']) {
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='navigation-menu'][data-part='list']) {
+    display: flex;
+    gap: var(--space-list-inset);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :where([data-scope='navigation-menu'][data-part='list']):where([data-orientation='vertical']) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* The trigger's end icon (Button.Icon trailing) turns while its panel is open. */
+  :where([data-scope='navigation-menu'][data-part='trigger']) > :where([data-combo~='trailing']) {
+    transition: rotate var(--duration-interaction) var(--ease-interaction);
+  }
+
+  :where([data-scope='navigation-menu'][data-part='trigger'][data-state='open'])
+    > :where([data-combo~='trailing']) {
+    rotate: 180deg;
+  }
+
+  /* Links are interactive rows (patterns.css); the current page is the selected one. */
+  :where([data-scope='navigation-menu'][data-part='link']) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* The link text (a panel link's title) is a label; its description is not. */
+  :where([data-scope='navigation-menu'][data-part='link'])
+    > :where([data-combo~='mid'])
+    > :where(:first-child) {
+    font-weight: var(--font-weight-label);
+  }
+
+  /* Overlay panel and overlay list (patterns.css) give the surface, padding and row inset. */
+  :where([data-scope='navigation-menu'][data-part='content']) {
+    display: grid;
+    gap: var(--space-list-inset);
+    min-inline-size: 16rem;
+    margin-block-start: var(--space-unit);
+  }
+
+  :where([data-scope='navigation-menu'][data-part='indicator']) {
+    block-size: var(--size-focus-ring);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-border-selected);
+    transition:
+      translate var(--duration-interaction) var(--ease-interaction),
+      inline-size var(--duration-interaction) var(--ease-interaction);
+  }
+
+  :where([data-scope='navigation-menu'][data-part='viewport']) {
+    margin-block-start: var(--space-unit);
+    transition:
+      inline-size var(--duration-interaction) var(--ease-interaction),
+      block-size var(--duration-interaction) var(--ease-interaction);
+  }
+}

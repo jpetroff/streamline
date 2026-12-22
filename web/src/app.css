@@ -1,5 +1,7 @@
+@layer theme, base, spark.tokens, spark.base, spark.components, components, utilities;
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./lib/components/css/modern/index.css";
 
 :root {
   color-scheme: dark;
@@ -99,7 +101,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans font-normal;
     margin: 0;
   }
 }

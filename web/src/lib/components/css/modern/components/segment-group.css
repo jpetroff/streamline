@@ -1,0 +1,16 @@
+/*
+ * SegmentGroup: one choice from a short set of options, shown as a track of items.
+ * Parts: Root, Label, Indicator, Item, ItemControl, ItemText, ItemHiddenInput
+ * The track and its item looks (off, hover, on) are the segmented control in patterns.css,
+ * shared with ToggleGroup only. Items are data-combo blocks.
+ */
+@layer spark.components {
+  :where([data-scope='segment-group'][data-part='label']) {
+    margin-inline-end: var(--space-content-gap);
+  }
+
+  /* The empty selection control must not add a flex gap before the icon or text. */
+  :where([data-scope='segment-group'][data-part='item-control']):empty {
+    display: none;
+  }
+}

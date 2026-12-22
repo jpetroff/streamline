@@ -1,0 +1,47 @@
+/*
+ * Pagination: page Buttons between previous and next Buttons, all variant="ghost".
+ * Parts: Root, PrevTrigger, Item, Ellipsis, NextTrigger
+ * The Buttons bring their look, states and focus (button.css); only the current page
+ * adds the selected fill and edge below.
+ */
+@layer spark.components {
+  :where([data-scope='pagination'][data-part='root']) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-list-inset);
+    color: var(--color-text-primary);
+  }
+
+  /* Page numbers keep their width as they change. */
+  :where([data-scope='pagination'][data-part='item']) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The current page. button.css comes earlier, so this wins over the ghost look. */
+  :where([data-scope='pagination'][data-part='item'][data-selected]) {
+    background-color: var(--color-background-selected);
+    border-color: var(--color-border-selected);
+
+    &:not(:where(:disabled, [data-disabled], [aria-disabled='true'])) {
+      &:where(:hover) {
+        background-color: var(--color-background-selected-hover);
+      }
+
+      &:where(:focus-visible, [data-focus-visible]) {
+        background-color: var(--color-background-selected-hover);
+      }
+
+      &:where(:active) {
+        background-color: var(--color-background-selected-pressed);
+      }
+    }
+  }
+
+  :where([data-scope='pagination'][data-part='ellipsis']) {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--size-row-min);
+    color: var(--color-text-secondary);
+  }
+}

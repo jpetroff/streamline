@@ -1,0 +1,35 @@
+@layer spark.components {
+  :where(.spark-field-root) {
+    display: grid;
+    gap: var(--space-field-gap);
+    /* Rows keep their height when a parent stretches the root, such as a form grid
+       row beside a taller field; the label stays next to its control. */
+    align-content: start;
+    color: var(--color-text-primary);
+  }
+
+  :where(.spark-field-label) {
+    font-weight: var(--font-weight-label);
+
+    &:where([data-disabled]) {
+      color: var(--color-text-disabled);
+    }
+  }
+
+  :where(.spark-field-helper-text) {
+    color: var(--color-text-secondary);
+  }
+
+  :where(.spark-field-error-text, .spark-field-required-indicator) {
+    color: var(--color-text-danger);
+  }
+
+  /* Field labelEnd: the label row keeps the label's line height and puts extra content at the end. */
+  :where(.spark-field-label-row) {
+    gap: var(--space-content-gap);
+  }
+
+  :where(.spark-field-label-row) > :where(:not(.spark-field-label)) {
+    color: var(--color-text-secondary);
+  }
+}

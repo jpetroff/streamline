@@ -1,0 +1,4 @@
+{
+  "framework": "svelte",
+  "ui": "$lib/components/ui"
+}

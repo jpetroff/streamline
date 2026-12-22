@@ -14,7 +14,7 @@
 | `internal/parse` | Streaming framing, terminal sanitization, stream classification, and journald/JSON/logfmt/syslog/HTTP access/text normalization |
 | `internal/webassets` | Embedded frontend in release builds; development build excludes assets |
 | `web` | Svelte 5 tab/viewer controllers, HTTP/SSE client, 32 MB page cache, dark application shell, and segmented virtual log table |
-| UI foundations | shadcn-svelte configuration, Bits UI, dark neutral theme, class utility, and Lucide icons |
+| UI foundations | Spark UI for Svelte with the Modern theme, Bits UI, dark application palette, class utility, and Lucide icons |
 | Installed for later | ECharts |
 
 The server uses Go's standard library and builds with CGo disabled.
@@ -240,7 +240,7 @@ contract tests against memory and future persistent providers.
 - [Frontend visual output](frontend.md)
 - [Keyboard navigation framework](keyboard-navigation.md)
 - [Saved configurations](saved-configurations.md)
-- [shadcn-svelte](https://www.shadcn-svelte.com/docs)
+- [Spark UI for Svelte](../web/AGENTS.md)
 - [TanStack Svelte Virtual](https://tanstack.com/virtual/latest/docs/framework/svelte/svelte-virtual)
 - [Journal export formats](https://systemd.io/JOURNAL_EXPORT_FORMATS/)
 

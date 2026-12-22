@@ -1,0 +1,24 @@
+/*
+ * Menu: rows are data-combo blocks; the rest comes from patterns.css. The trigger has no look
+ * of its own: it is the element you pass (such as Button), or plain text.
+ */
+@layer spark.components {
+  :where([data-scope='menu'][data-part='indicator']) {
+    transition: rotate var(--duration-interaction) var(--ease-interaction);
+  }
+
+  :where([data-scope='menu'][aria-expanded='true'])
+    :where([data-scope='menu'][data-part='indicator']) {
+    rotate: 180deg;
+  }
+
+  :where([data-scope='menu'][data-part='content']) {
+    min-inline-size: min(12rem, var(--available-width, 100vw));
+  }
+
+  /* Row actions: inline icon Buttons in the trailing slot, muted until the row is highlighted. */
+  :where([data-combo~='block']:not([data-highlighted]) > [data-combo~='trailing'])
+    > :where(.spark-menu-item-action:not(:disabled)) {
+    color: var(--color-icon-muted);
+  }
+}

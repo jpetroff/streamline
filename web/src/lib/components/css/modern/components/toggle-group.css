@@ -1,0 +1,23 @@
+/*
+ * ToggleGroup: a row of pressable items that read as one control.
+ * Parts: Root, Item
+ * The track and its item looks (off, hover, on) are the segmented control in patterns.css,
+ * shared with SegmentGroup only. Items are data-combo blocks.
+ */
+@layer spark.components {
+  /* A separator between items: a divider line inset from the track's ends. */
+  :where([data-scope='toggle-group'][data-part='root']) > :where([role='separator']) {
+    flex: none;
+    align-self: stretch;
+    inline-size: var(--size-border);
+    margin-block: var(--space-list-inset);
+    background-color: var(--color-border-divider);
+
+    &:where([aria-orientation='horizontal']) {
+      inline-size: auto;
+      block-size: var(--size-border);
+      margin-block: 0;
+      margin-inline: var(--space-list-inset);
+    }
+  }
+}

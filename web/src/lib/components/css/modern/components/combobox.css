@@ -1,0 +1,39 @@
+/* Combobox: a filterable input with a listbox popup. Options are data-combo blocks
+   (combo.css); the popup, rows and focus come from patterns.css. */
+@layer spark.components {
+  :where([data-scope='combobox'][data-part='root']) {
+    display: grid;
+    gap: var(--space-field-gap);
+    align-content: start; /* a stretched root keeps the label next to its control */
+    min-inline-size: 0;
+  }
+
+  :where([data-scope='combobox'][data-part='label']) {
+    font-weight: var(--font-weight-label);
+  }
+
+  /*
+   * Control: field surface, field control and disabled control; Input: bare input and
+   * placeholder (patterns.css). The clear and open triggers are inline Buttons (button.css):
+   * one icon tall, in the end icon column like an Input's end icon.
+   */
+
+  :where([data-scope='combobox'][data-part='trigger']) > :where([data-slot='icon']) {
+    transition: transform var(--duration-interaction) var(--ease-interaction);
+  }
+
+  :where([data-scope='combobox'][data-part='trigger'][data-state='open'])
+    > :where([data-slot='icon']) {
+    transform: rotate(180deg);
+  }
+
+  :where([data-scope='combobox'][data-part='content']) {
+    min-inline-size: min(var(--reference-width, 12rem), var(--available-width, 100vw));
+    max-block-size: min(var(--available-height, 100dvh), 18rem);
+  }
+
+  :where([data-scope='combobox'][data-part='empty']) {
+    padding: var(--space-content-gap) var(--space-row-inline);
+    color: var(--color-text-secondary);
+  }
+}

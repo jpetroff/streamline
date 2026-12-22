@@ -23,6 +23,7 @@
         "tailwind-variants": "3.3.1",
       },
       "devDependencies": {
+        "@spark-ui/llm": "./vendor/spark-ui-llm-0.1.0.tgz",
         "@playwright/test": "1.63.0",
         "@sveltejs/vite-plugin-svelte": "7.3.0",
         "@tailwindcss/vite": "4.3.3",
@@ -95,6 +96,8 @@
     "@rolldown/binding-win32-x64-msvc": ["@rolldown/binding-win32-x64-msvc@1.2.7", "", { "os": "win32", "cpu": "x64" }, "sha512-W/jg5qoRSqjsEv0+dZi4e687mcHqmVuU0P4fK6qS/xjetW2Gmc1W8j//z5nAeNcC8Ttm0hV46IjcYeuVwYhuiw=="],
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.0.1", "", {}, "sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw=="],
+
+    "@spark-ui/llm": ["@spark-ui/llm@./vendor/spark-ui-llm-0.1.0.tgz", { "bin": { "spark-llm": "./dist/bin.mjs" } }, "sha512-SUH/dNCtZh1NdFZ5a72P2favwaDpMUChxzRilj8zuvvjbP0PZhZoMFr3s/k1/6gxn/FL/LvHZMzvsNsTHzhQzw=="],
 
     "@streamline/web": ["@streamline/web@workspace:web"],
 

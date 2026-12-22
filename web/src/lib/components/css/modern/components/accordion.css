@@ -1,0 +1,66 @@
+/*
+ * Accordion: stacked disclosure rows separated by dividers.
+ * Parts: Root, Item, ItemTrigger, ItemIndicator, ItemContent
+ * ItemTrigger is a data-combo block (icon, label, indicator); font, focus ring, disabled text
+ * and the indicator's icon box come from patterns.css, combo.css and base.css.
+ */
+@layer spark.components {
+  :where([data-scope='accordion'][data-part='root']) {
+    display: grid;
+    min-inline-size: 0;
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='accordion'][data-part='item']) {
+    border-block-end: var(--size-border) solid var(--color-border-divider);
+  }
+
+  /* The row edge is transparent and the item has no side edge: the label starts where the
+     content text does. The ring sits inside, so the item dividers do not cut it. */
+  :where([data-scope='accordion'][data-part='item-trigger']) {
+    inline-size: 100%;
+    --s-combo--padding-inline: calc(var(--space-row-inline) - var(--size-border));
+    --s-focus--offset: var(--s-focus--inset);
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    font-weight: var(--font-weight-label);
+
+    /* Disabled text and cursor come from patterns.css. */
+    &:not(:where(:disabled, [data-disabled], [aria-disabled='true'])) {
+      color: inherit;
+      cursor: pointer;
+
+      &:where(:hover) {
+        background-color: var(--color-background-neutral-hover);
+      }
+
+      &:where(:focus-visible, [data-focus-visible]) {
+        background-color: var(--color-background-neutral-hover);
+      }
+
+      &:where(:active) {
+        background-color: var(--color-background-neutral-pressed);
+      }
+    }
+  }
+
+  :where([data-scope='accordion'][data-part='item-indicator']) {
+    /* Turns on the same beat as the content opening (disclosure motion, motion.css). */
+    transition: transform var(--duration-disclosure) var(--ease-enter);
+
+    /* Reduced motion: it turns at once. */
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: 0ms;
+    }
+  }
+
+  :where([data-scope='accordion'][data-part='item-indicator']):where([data-state='open']) {
+    transform: rotate(180deg);
+  }
+
+  :where([data-scope='accordion'][data-part='item-content']) {
+    padding-inline: var(--space-row-inline);
+    padding-block: 0 var(--space-stack-gap);
+    color: var(--color-text-secondary);
+  }
+}

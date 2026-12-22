@@ -1,0 +1,124 @@
+/*
+ * ColorPicker: hex and alpha inputs, a swatch trigger and a popover with area and sliders.
+ * Parts: Root, Label, Control, ChannelInput, Trigger, ValueSwatch, Positioner, Content, Area, AreaThumb, ChannelSlider, ChannelSliderTrack, ChannelSliderThumb, SwatchGroup, SwatchTrigger, Swatch
+ */
+@layer spark.components {
+  :where([data-scope='color-picker'][data-part='root']) {
+    display: grid;
+    gap: var(--space-field-gap);
+    /* Rows keep their height when a parent stretches the root, such as a form grid
+       row beside a taller field; the label stays next to its control. */
+    align-content: start;
+    min-inline-size: 0;
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='color-picker'][data-part='label']) {
+    font-weight: var(--font-weight-label);
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='color-picker'][data-part='control']) {
+    display: flex;
+    gap: var(--space-content-gap);
+  }
+
+  /* Box, hover, invalid, focus ring and disabled state: field surface (patterns.css). */
+  :where([data-scope='color-picker'][data-part='channel-input']) {
+    inline-size: 7rem;
+    min-inline-size: 0;
+    font-variant-numeric: tabular-nums;
+
+    &:where([data-channel='alpha']) {
+      inline-size: 4.5rem;
+    }
+  }
+
+  :where([data-scope='color-picker'][data-part='trigger']) {
+    flex: none;
+    inline-size: var(--size-row-min);
+    block-size: var(--size-row-min);
+    padding: 0;
+    border: var(--size-border) solid var(--color-border-control);
+    border-radius: var(--radius-control);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  :where([data-scope='color-picker'][data-part='trigger']):where([data-disabled]) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* Surface: overlay panel (patterns.css). */
+  :where([data-scope='color-picker'][data-part='content']) {
+    display: grid;
+    gap: var(--space-stack-gap);
+    inline-size: 15rem;
+    padding: var(--space-stack-gap);
+  }
+
+  :where([data-scope='color-picker'][data-part='area']) {
+    block-size: 9rem;
+    border-radius: var(--radius-control);
+    overflow: hidden;
+  }
+
+  :where([data-scope='color-picker'][data-part='area-background']) {
+    border-radius: inherit;
+  }
+
+  :where(
+    [data-scope='color-picker'][data-part='area-thumb'],
+    [data-scope='color-picker'][data-part='channel-slider-thumb']
+  ) {
+    inline-size: var(--size-indicator);
+    block-size: var(--size-indicator);
+    border: calc(2 * var(--size-border)) solid var(--color-text-primary);
+    border-radius: var(--radius-pill);
+    background-color: var(--color);
+    box-shadow: 0 0 0 var(--size-border) var(--color-background-scrim);
+  }
+
+  :where([data-scope='color-picker'][data-part='channel-slider']) {
+    block-size: var(--size-icon);
+    border-radius: var(--radius-pill);
+    overflow: visible;
+  }
+
+  :where([data-scope='color-picker'][data-part='channel-slider'])
+    > :where(
+      :where([data-scope='color-picker'][data-part='transparency-grid']),
+      :where([data-scope='color-picker'][data-part='channel-slider-track'])
+    ) {
+    border-radius: inherit;
+  }
+
+  :where([data-scope='color-picker'][data-part='channel-slider-thumb']) {
+    background-color: transparent;
+  }
+
+  :where([data-scope='color-picker'][data-part='swatch-group']) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-unit);
+  }
+
+  :where([data-scope='color-picker'][data-part='swatch-trigger']) {
+    inline-size: calc(var(--size-icon) + 2 * var(--space-unit));
+    block-size: calc(var(--size-icon) + 2 * var(--space-unit));
+    padding: 0;
+    border: var(--size-border) solid var(--color-border-divider);
+    border-radius: var(--radius-control);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  /* The selected swatch is ringed in the selected color; focus shows the focus ring instead. */
+  :where([data-scope='color-picker'][data-part='swatch-trigger']):where([data-state='checked']):not(
+      :focus-visible
+    ) {
+    outline: var(--size-focus-ring) solid var(--color-border-selected);
+    outline-offset: var(--size-border);
+  }
+}

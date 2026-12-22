@@ -1,0 +1,81 @@
+/*
+ * Carousel: slides between previous/next Buttons and a row of page dots.
+ * The previous and next triggers are icon-only Buttons (variant="outline"); button.css styles them.
+ * Parts: Root, Control, ItemGroup, Item, PrevTrigger, NextTrigger, IndicatorGroup, Indicator
+ */
+@layer spark.components {
+  :where([data-scope='carousel'][data-part='root']) {
+    display: grid;
+    gap: var(--space-stack-gap);
+    max-inline-size: 100%;
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='carousel'][data-part='control']) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-content-gap);
+  }
+
+  :where([data-scope='carousel'][data-part='control']):where([data-orientation='vertical']) {
+    flex-direction: column;
+  }
+
+  :where([data-scope='carousel'][data-part='item-group']) {
+    flex: 1;
+    border-radius: var(--radius-overlay);
+  }
+
+  :where([data-scope='carousel'][data-part='item']) {
+    border-radius: var(--radius-overlay);
+    overflow: hidden;
+  }
+
+  :where([data-scope='carousel'][data-part='item']) > :where(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  :where([data-scope='carousel'][data-part='indicator-group']) {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-content-gap);
+  }
+
+  :where([data-scope='carousel'][data-part='indicator']) {
+    inline-size: calc(2 * var(--space-unit));
+    block-size: calc(2 * var(--space-unit));
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-background-track);
+    cursor: pointer;
+    transition: inline-size var(--duration-interaction) var(--ease-interaction);
+  }
+
+  :where([data-scope='carousel'][data-part='indicator']):not(
+    :where(:disabled, [data-disabled], [aria-disabled='true'])
+  ) {
+    &:where(:hover) {
+      background-color: var(--color-icon-muted);
+    }
+
+    &:where(:focus-visible, [data-focus-visible]) {
+      background-color: var(--color-icon-muted);
+    }
+  }
+
+  :where([data-scope='carousel'][data-part='indicator']):where(
+    :disabled,
+    [data-disabled],
+    [aria-disabled='true']
+  ) {
+    cursor: not-allowed;
+  }
+
+  :where([data-scope='carousel'][data-part='indicator']):where([data-current]) {
+    inline-size: calc(5 * var(--space-unit));
+    background-color: var(--color-background-range);
+  }
+}

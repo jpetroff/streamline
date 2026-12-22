@@ -1,0 +1,36 @@
+@layer spark.components {
+  :where([data-scope='hover-card'][data-part='trigger']) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-content-gap);
+    min-block-size: var(--size-row-min);
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--color-text-link);
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:not(:where(:disabled, [data-disabled], [aria-disabled='true'])) {
+      &:where(:hover) {
+        color: var(--color-text-link-hover);
+      }
+
+      &:where(:focus-visible, [data-focus-visible]) {
+        color: var(--color-text-link-hover);
+      }
+    }
+
+    &:where(:disabled, [data-disabled], [aria-disabled='true']) {
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  /* Surface: overlay panel (patterns.css). */
+  :where([data-scope='hover-card'][data-part='content']) {
+    inline-size: max-content;
+    --s-hover-card--max-inline-size: 20rem;
+    padding: var(--space-panel-inset);
+  }
+}

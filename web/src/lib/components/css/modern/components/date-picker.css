@@ -1,0 +1,113 @@
+@layer spark.components {
+  /* Label above the control, spaced like Field, Select and NumberInput. */
+  :where(.spark-date-picker-root) {
+    display: grid;
+    gap: var(--space-field-gap);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  :where(.spark-date-picker-label) {
+    font-weight: var(--font-weight-label);
+    color: var(--color-text-primary);
+  }
+
+  /* Surface: overlay panel (patterns.css). */
+  :where(.spark-date-picker-content) {
+    display: grid;
+    gap: var(--space-stack-gap);
+    padding: var(--space-panel-inset);
+  }
+
+  :where(.spark-date-picker-title) {
+    margin: 0;
+    font-size: var(--font-size-title);
+    font-weight: var(--font-weight-title);
+  }
+
+  :where(.spark-date-picker-description) {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  :where(.spark-date-picker-control, .spark-date-picker-view-control) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-content-gap);
+  }
+
+  :where(.spark-date-picker-control) {
+    flex-wrap: wrap;
+  }
+
+  /* Box and states: field surface and disabled control (patterns.css). */
+  :where(.spark-date-picker-input) {
+    min-inline-size: 0;
+  }
+
+  :where(.spark-date-picker-table) {
+    border-collapse: collapse;
+    inline-size: 100%;
+  }
+
+  /* Day cells. A disabled day takes disabled control (patterns.css) and drops every state. */
+  :where(.spark-date-picker-table-cell-trigger) {
+    display: grid;
+    place-items: center;
+    min-inline-size: min(
+      var(--size-row-min),
+      max(1.5rem, calc((100vw - 2 * var(--space-panel-inset)) / 7))
+    );
+    min-block-size: var(--size-row-min);
+    border-width: var(--size-border);
+    border-style: solid;
+    border-radius: var(--radius-control);
+    --s-focus--offset: var(--s-focus--inset);
+
+    &:where([data-selected]) {
+      text-decoration: underline;
+    }
+
+    &:not(:where(:disabled, [data-disabled], [aria-disabled='true'])) {
+      border-color: transparent;
+      cursor: pointer;
+
+      &:where(:hover) {
+        background-color: var(--color-background-neutral-hover);
+      }
+
+      &:where(:focus-visible, [data-focus-visible]) {
+        background-color: var(--color-background-neutral-hover);
+      }
+
+      &:where(:active) {
+        background-color: var(--color-background-neutral-pressed);
+      }
+
+      &:where([data-outside-range]) {
+        color: var(--color-text-secondary);
+      }
+
+      &:where([data-today]) {
+        border-color: var(--color-border-control);
+      }
+
+      &:where([data-selected]) {
+        background-color: var(--color-background-selected);
+        border-color: var(--color-border-selected);
+
+        &:where(:hover) {
+          background-color: var(--color-background-selected-hover);
+        }
+
+        &:where(:focus-visible, [data-focus-visible]) {
+          background-color: var(--color-background-selected-hover);
+        }
+
+        &:where(:active) {
+          background-color: var(--color-background-selected-pressed);
+        }
+      }
+    }
+  }
+}

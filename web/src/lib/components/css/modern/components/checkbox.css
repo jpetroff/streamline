@@ -1,0 +1,58 @@
+/*
+ * Checkbox: a box with a check or dash mark beside its label.
+ * Parts: Root, Control, Indicator, Label, HiddenInput
+ * The box, its marks and its checked, invalid and disabled looks are the shared checkmark
+ * (base.css): the assembled Checkbox wraps Control in a data-slot="checkmark" footprint,
+ * so it takes an icon's place. Focus ring comes from patterns.css; hover and press are here.
+ */
+@layer spark.components {
+  :where(.spark-checkbox-root) {
+    --s-checkbox--inset: calc(var(--space-unit) / 2);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-content-gap);
+    color: var(--color-text-primary);
+    cursor: pointer;
+
+    &:where(:disabled, [data-disabled], [aria-disabled='true']) {
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  /* Hover and press anywhere on the row show on the box. */
+  :where(.spark-checkbox-root):not(
+    :where(
+      :disabled,
+      [data-disabled],
+      [aria-disabled='true'],
+      [readonly],
+      [data-readonly],
+      [aria-readonly='true']
+    )
+  ) {
+    &:where(:hover) :where(.spark-checkbox-control) {
+      background-color: var(--color-background-neutral-hover);
+
+      &:where([data-state='checked'], [data-state='indeterminate']) {
+        background-color: var(--color-background-selected-hover);
+      }
+    }
+
+    &:where([data-focus-visible]) :where(.spark-checkbox-control) {
+      background-color: var(--color-background-neutral-hover);
+
+      &:where([data-state='checked'], [data-state='indeterminate']) {
+        background-color: var(--color-background-selected-hover);
+      }
+    }
+
+    &:where(:active) :where(.spark-checkbox-control) {
+      background-color: var(--color-background-neutral-pressed);
+
+      &:where([data-state='checked'], [data-state='indeterminate']) {
+        background-color: var(--color-background-selected-pressed);
+      }
+    }
+  }
+}

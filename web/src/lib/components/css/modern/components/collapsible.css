@@ -1,0 +1,58 @@
+/*
+ * Collapsible: one disclosure trigger and its region.
+ * Parts: Root, Trigger, Indicator, Content
+ * Trigger is a data-combo block (label, indicator); font, focus ring, disabled text and the
+ * indicator's icon box come from patterns.css, combo.css and base.css.
+ */
+@layer spark.components {
+  :where([data-scope='collapsible'][data-part='root']) {
+    display: grid;
+    gap: var(--space-content-gap);
+    justify-items: start;
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='collapsible'][data-part='trigger']) {
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    font-weight: var(--font-weight-label);
+    transition: background-color var(--duration-interaction) var(--ease-interaction);
+
+    /* Disabled text and cursor come from patterns.css. */
+    &:not(:where(:disabled, [data-disabled], [aria-disabled='true'])) {
+      color: var(--color-text-primary);
+      cursor: pointer;
+
+      &:where(:hover) {
+        background-color: var(--color-background-neutral-hover);
+      }
+
+      &:where(:focus-visible, [data-focus-visible]) {
+        background-color: var(--color-background-neutral-hover);
+      }
+
+      &:where(:active) {
+        background-color: var(--color-background-neutral-pressed);
+      }
+    }
+  }
+
+  :where([data-scope='collapsible'][data-part='indicator']) {
+    /* Turns on the same beat as the content opening (disclosure motion, motion.css). */
+    transition: transform var(--duration-disclosure) var(--ease-enter);
+
+    /* Reduced motion: it turns at once. */
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: 0ms;
+    }
+  }
+
+  :where([data-scope='collapsible'][data-part='indicator']):where([data-state='open']) {
+    transform: rotate(180deg);
+  }
+
+  :where([data-scope='collapsible'][data-part='content']) {
+    padding-inline: var(--space-row-inline);
+    color: var(--color-text-secondary);
+  }
+}

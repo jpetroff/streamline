@@ -1,0 +1,20 @@
+/*
+ * Tabs: a list of triggers that each show one panel.
+ * Parts: Root, List, Trigger, Indicator, Content
+ * The list line, the trigger looks (off, hover, selected) and their underline are the tab
+ * list in patterns.css, colored by the tab tokens (tokens.css 6c). Triggers are data-combo
+ * blocks. This file keeps the layout of the root and the panels.
+ */
+@layer spark.components {
+  :where([data-scope='tabs'][data-part='root']) {
+    min-inline-size: 0;
+
+    &:where([data-orientation='vertical']) {
+      display: flex;
+    }
+  }
+
+  :where([data-scope='tabs'][data-part='content']) {
+    padding: var(--space-stack-gap);
+  }
+}

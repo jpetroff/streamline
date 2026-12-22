@@ -1,0 +1,66 @@
+/*
+ * Editable: inline text that turns into an input, with Edit, Save and Cancel Buttons.
+ * The three triggers are Buttons; button.css styles them.
+ * Parts: Root, Label, Area, Preview, Input, Control, EditTrigger, SubmitTrigger, CancelTrigger
+ */
+@layer spark.components {
+  :where([data-scope='editable'][data-part='root']) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-field-gap) var(--space-content-gap);
+    /* Rows keep their height when a parent stretches the root, such as a form grid
+       row beside a taller field; the label stays next to its control. */
+    align-content: start;
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='editable'][data-part='label']) {
+    grid-column: 1 / -1;
+    font-weight: var(--font-weight-label);
+  }
+
+  :where([data-scope='editable'][data-part='area']) {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  :where([data-scope='editable'][data-part='preview']) {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-block-size: var(--size-row-min);
+    padding-inline: var(--space-row-inline);
+    border: var(--size-border) solid transparent;
+    border-radius: var(--radius-control);
+    cursor: text;
+  }
+
+  :where([data-scope='editable'][data-part='preview']):where(:hover):not(
+      :where(:disabled, [data-disabled], [aria-disabled='true'])
+    ) {
+    background-color: var(--color-background-neutral-hover);
+  }
+
+  :where([data-scope='editable'][data-part='preview']):where(
+      :focus-visible,
+      [data-focus-visible]
+    ):not(:where(:disabled, [data-disabled], [aria-disabled='true'])) {
+    background-color: var(--color-background-neutral-hover);
+  }
+
+  :where([data-scope='editable'][data-part='preview']):where([data-placeholder-shown]) {
+    color: var(--color-text-placeholder);
+  }
+
+  /* Box and states: field surface and disabled control (patterns.css). */
+  :where([data-scope='editable'][data-part='input']) {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  :where([data-scope='editable'][data-part='control']) {
+    display: flex;
+    gap: var(--space-content-gap);
+  }
+}

@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
+    "@spark-ui/llm": "./vendor/spark-ui-llm-0.1.0.tgz",
     "@sveltejs/vite-plugin-svelte": "7.3.0",
     "@tailwindcss/vite": "4.3.3",
     "@tsconfig/svelte": "5.0.8",

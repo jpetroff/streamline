@@ -1,0 +1,63 @@
+/*
+ * Popover: a floating panel anchored to its trigger.
+ * Content takes overlay panel; triggers not rendered as Button take control surface (patterns.css).
+ */
+@layer spark.components {
+  :where(.spark-popover-content) {
+    display: grid;
+    /* Unsectioned compound markup keeps the original panel spacing. */
+    &:where(
+      :not(
+        :has(
+          > [data-layout~='popover-header'],
+          > [data-layout~='popover-content'],
+          > [data-layout~='popover-footer']
+        )
+      )
+    ) {
+      gap: var(--space-stack-gap);
+      padding: var(--space-panel-inset);
+    }
+    inline-size: 18rem;
+  }
+
+  :where([data-layout~='popover-header']) > :where(.spark-popover-title) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    line-height: var(--line-height-heading-3);
+  }
+
+  :where(.spark-popover-title) {
+    margin: 0;
+    font-size: var(--font-size-title);
+    font-weight: var(--font-weight-title);
+  }
+
+  :where([data-layout~='popover-content']) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :where(.spark-popover-description) {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  :where(.spark-popover-trigger, .spark-popover-close-trigger):not(:where(.spark-button)) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-content-gap);
+    min-block-size: var(--size-row-min);
+    padding-inline: var(--space-row-inline);
+    justify-content: center;
+  }
+
+  :where(.spark-popover-close-trigger) {
+    justify-self: start;
+  }
+
+  :where(.spark-popover-arrow) {
+    --arrow-size: calc(2 * var(--space-unit));
+    --arrow-background: var(--color-background-surface);
+  }
+}

@@ -1,0 +1,19 @@
+@layer spark.components {
+  :where([data-scope='floating-panel'][data-part='header']) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-content-gap);
+    padding: var(--space-stack-gap);
+    border-block-end: var(--size-border) solid var(--color-border-divider);
+    cursor: move;
+  }
+
+  :where([data-scope='floating-panel'][data-part='title']) {
+    font-weight: var(--font-weight-title);
+  }
+
+  :where([data-scope='floating-panel'][data-part='body']) {
+    padding: var(--space-panel-inset);
+  }
+}

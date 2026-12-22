@@ -1,0 +1,20 @@
+/*
+ * Toggle: a pressable button that stays on. Control surface (patterns.css) gives the fill,
+ * edge, ring and states, the on state (selected) included.
+ */
+@layer spark.components {
+  :where([data-scope='toggle'][data-part='root']) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-content-gap);
+    min-block-size: var(--size-row-min);
+    padding-inline: var(--space-row-inline);
+    justify-content: center;
+
+    > :where(svg) {
+      inline-size: var(--size-icon);
+      block-size: var(--size-icon);
+      flex: none;
+    }
+  }
+}

@@ -1,0 +1,32 @@
+/*
+ * NumberInput: a field box with increment and decrement steppers.
+ * Parts: Root, Label, Control, Input, IncrementTrigger, DecrementTrigger
+ * The input takes field surface and placeholder (patterns.css); the steppers are icon-only
+ * Buttons (variant="outline", button.css) that stretch to the input's height.
+ */
+@layer spark.components {
+  :where([data-scope='number-input'][data-part='root']) {
+    display: grid;
+    gap: var(--space-field-gap);
+    /* Rows keep their height when a parent stretches the root, such as a form grid
+       row beside a taller field; the label stays next to its control. */
+    align-content: start;
+  }
+
+  /* Same weight as Field.Label, so stacked form labels match. */
+  :where([data-scope='number-input'][data-part='label']) {
+    font-weight: var(--font-weight-label);
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='number-input'][data-part='control']) {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-list-inset);
+  }
+
+  :where([data-scope='number-input'][data-part='input']) {
+    inline-size: 7rem;
+    min-inline-size: 0;
+  }
+}

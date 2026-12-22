@@ -133,11 +133,55 @@ For direct Bun commands with the global tools on `PATH`:
 
 ```sh
 bun run --bun --filter @streamline/web check
-(cd web && bun x --bun shadcn-svelte@latest add button)
+(cd web && bunx shadcn@latest add @spark/dialog-svelte)
 ```
 
-The second command is an example for adding a UI component later. The scaffold
-only contains the shadcn configuration, theme, utility, and dependencies.
+The second command is an example for adding a missing Spark UI component.
+Button and the Modern theme are installed. See [the web instructions](../web/AGENTS.md)
+before working on UI.
+
+### Offline Spark UI docs
+
+The `web/vendor/` tarball was built from [Spark UI main at 0eca352](https://github.com/jpetroff/spark-ui/commit/0eca352c124622be6ac1fb8f96610c43c7ff39e8).
+Use Node.js 22.18+ for the offline CLI. To refresh from main, run the following
+from the Streamline root. Only the temporary upstream checkout uses its pinned
+package manager. A revision in the new filename distinguishes builds that share
+a package version.
+
+```sh
+(
+  set -e
+  work=$(mktemp -d)
+  git clone --depth 1 --branch main https://github.com/jpetroff/spark-ui.git "$work/spark-ui"
+  mkdir "$work/tools"
+  (
+    cd "$work/spark-ui"
+    runner=$(node -p 'require("./package.json").packageManager')
+    (cd "$work/tools" && bun add "$runner")
+    export PATH="$work/tools/node_modules/.bin:$PATH"
+    pnpm install --frozen-lockfile
+    pnpm --filter @spark-ui/llm pack
+  )
+  cd web
+  archive="vendor/spark-ui-llm-$(git -C "$work/spark-ui" rev-parse --short HEAD).tgz"
+  cp "$work/spark-ui"/spark-ui-llm-*.tgz "$archive"
+  bun remove @spark-ui/llm
+  bun add -d "./$archive"
+  bun run spark-llm update --dry-run
+)
+```
+
+After review, run these from `web/` and merge any changes under
+`.spark-ui/incoming/` before running the final check.
+
+```sh
+bun run spark-llm update
+bun run spark-llm agents install
+node .spark-ui/cli.mjs doctor
+```
+
+Keep the snapshot, manifest, agent files, replacement archive, package.json
+and root bun.lock together in version control. Remove the superseded archive.
 
 ## Smoke checks
 

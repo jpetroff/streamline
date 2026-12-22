@@ -1,0 +1,48 @@
+/*
+ * Timer: a large tabular readout with start, pause, resume and reset buttons.
+ * Parts: Root, Area, Item, Separator, Control, ActionTrigger
+ */
+@layer spark.components {
+  :where([data-scope='timer'][data-part='root']) {
+    display: grid;
+    gap: var(--space-stack-gap);
+    justify-items: start;
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='timer'][data-part='area']) {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-unit);
+    font-family: var(--font-family-mono);
+    font-size: calc(2 * var(--font-size-title));
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  :where([data-scope='timer'][data-part='separator']) {
+    color: var(--color-text-secondary);
+  }
+
+  :where([data-scope='timer'][data-part='control']) {
+    display: flex;
+    gap: var(--space-content-gap);
+  }
+
+  /* Control surface (patterns.css) gives the fill, edge and states.
+     TODO(combo): icon + label trigger; could be a data-combo block like Button. */
+  :where([data-scope='timer'][data-part='action-trigger']) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-content-gap);
+    min-block-size: var(--size-row-min);
+    padding-inline: var(--space-row-inline);
+    font-weight: var(--font-weight-label);
+    transition: background-color var(--duration-interaction) var(--ease-interaction);
+
+    &:where(:disabled, [data-disabled], [aria-disabled='true']) > :where([data-slot='icon']) {
+      color: var(--color-icon-disabled);
+    }
+  }
+}

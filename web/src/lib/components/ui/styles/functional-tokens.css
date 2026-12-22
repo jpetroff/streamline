@@ -1,0 +1,7 @@
+/* Required behavior variables. Visual design tokens live in the optional sample. */
+@layer spark.tokens {
+  :root {
+    --s-overlay--base: 1000;
+    --s-visually-hidden--size: 1px;
+  }
+}
