@@ -27,8 +27,8 @@ in [Keyboard navigation framework](keyboard-navigation.md).
 | `web/src/lib/configurations.ts` | Configuration/draft types, serialization, validation feedback, HTTP client |
 | `web/src/lib/transport/sources.ts` | Source HTTP/SSE client and in-memory tab preference type |
 | `web/src/lib/side-panels.ts` | Shared panel definitions, defaults, and sizing policy |
-| `web/src/lib/components/SidePanel.svelte` | Reusable panel shell, visibility, and resizing |
-| `web/src/app.css` | Dark-only tokens, Tailwind theme mapping, viewport containment |
+| `web/src/lib/components/ViewerPanels.svelte` | Reusable panel shell, visibility, and resizing |
+| `web/src/app.css` | Spark default theme, shared viewer styles and viewport containment |
 | `web/src/lib/components/VirtualLogTable.svelte` | Parsed table, Svelte runes, TanStack adapter, scroll/follow behavior |
 | `web/src/lib/components/RawOutput.svelte` | Preformatted raw text and sequential chunk loading |
 | `web/src/lib/virtual-window.ts` | Bigint-safe segment and page-coordinate calculations |
@@ -46,10 +46,11 @@ header. The selected tab's `tabpanel` contains the source selector, optional
 command editor/status controls, and keyed `SourceViewer`. Source selection is
 below the tabs: stdin is fixed and disabled; command tabs offer command and a
 disabled file option. The settings trigger opens a modal
-[configuration editor](saved-configurations.md). The viewer is a horizontal flex layout: Columns/Filters,
-main region, and Row details. Panels fill the remaining viewport height.
+[configuration editor](saved-configurations.md).
+Spark’s splitter places Columns/Filters and Row details on either side of the main
+region. Panels fill the remaining viewport height.
 The central region stacks the table, compact table toolbar, and search editor;
-all three share the width left between the panels. `min-h-0` and `min-w-0` let each region shrink without
+all three share the width left between the panels. Spark’s `grow` layout lets each region shrink without
 pushing the table's scrollbars outside the visible area.
 
 ### Tab strip and prepared tabs
@@ -77,13 +78,12 @@ for keys and focus restoration.
 ### Shared side panels
 
 `lib/side-panels.ts` owns panel definitions and sizing policy.
-`components/SidePanel.svelte` owns layout, the shared sidebar background and text
+`components/ViewerPanels.svelte` owns layout, the shared sidebar background and text
 colors, hidden-state handling, and accessible pointer/keyboard resizing. Each definition supplies an ID, label, side,
-initial visibility, and default-width function. A view supplies content,
-controlled `open` state, and optional bound `preferredWidth` in CSS pixels.
+initial visibility, and default-width function. The viewer supplies panel content and visibility. The splitter converts pixel preferences into percentages for drag handling.
 Keep domain state such as selected rows and queries outside this component.
 
-Both panels include their 6px dividers within a strict 33% browser-viewport cap.
+Dividers overlay the panel edges. Each panel occupies at most 33% of the browser viewport.
 The shared minimum is 240px; the cap wins on narrower windows. Initial widths
 are 18rem for Columns/Filters and `clamp(20rem, 32vw, 30rem)` for details, subject
 to those limits. User-resized pixel widths survive close/reopen and temporary
@@ -98,7 +98,7 @@ controls and search appear only for structured logs. Row details still require
 Shift-click or Shift+Enter and close through Close/Escape.
 
 To add another panel, define its metadata, supply its content and controlled
-state to `SidePanel`, and place it in the intended flex region. Reuse the shared
+state to `ViewerPanels`, and place it in the intended flex region. Reuse the shared
 policy and divider behavior rather than adding widths or drag handlers to its
 content component. The current shell supports the two existing panels; adding
 more simultaneous panels would also require deciding how to allocate the
@@ -106,13 +106,11 @@ remaining central space.
 
 ### Table viewport
 
-The table body row group owns **both** scroll axes. Its wide inner content owns
-the column grid and virtual-row spacer; the scroll container itself always fits
-the remaining table viewport. Native `overflow: scroll` requests persistent
+The Spark table body owns **both** scroll axes. A pseudo-element reserves the full virtual scroll extent. The absolutely positioned rows share the header’s grid template. Native `overflow: scroll` requests persistent
 tracks and `scrollbar-gutter: stable` reserves space. System overlay-scrollbar
 preferences can still hide native tracks.
 
-The 36px header is a separate clipped row group, sized to the body's usable
+The header is a separate clipped row group, sized to the body's usable
 `clientWidth` and translated by its `scrollLeft`. Header and rows share column
 widths, including explicit user-resized widths. A ResizeObserver feeds usable
 `clientWidth`/`clientHeight` to TanStack rather than including native scrollbar
@@ -125,8 +123,7 @@ Summary rows have fixed heights of 24px for one line and 40px for two lines.
 The selected height is used by both CSS and virtualization/anchor arithmetic.
 Columns default to a 12rem minimum with flexible remaining width until resized.
 
-The design is dark-only. `:root` owns the semantic OKLCH palette and declares
-`color-scheme: dark`; Tailwind maps these variables to utility classes.
+Spark’s default theme provides the dark palette, typography and spacing. The document uses small density. The viewer uses `data-layout` for composition and `data-spark-layer` for surfaces.
 
 ## Source viewer lifecycle
 
@@ -479,7 +476,7 @@ rules, or scroll-coordinate transformations should receive annotations.
 - Keep summary rows at the selected fixed height (24px or 40px). Variable-height
   rows would require measured heights and a different anchor strategy.
 - Keep header and row grid templates synchronized when changing column sizing.
-- Add side panels through the shared definitions and `SidePanel` component;
+- Add side panels through the shared definitions and `ViewerPanels` component;
   change common limits and interactions there once for all consumers.
 - Continue using global logical offsets as `bigint`. Never convert
   `matchedCount` directly to `number`.
@@ -487,8 +484,8 @@ rules, or scroll-coordinate transformations should receive annotations.
   not bypass race guards or the page cache.
 - Keep SSE notification-only. New detail or aggregate payloads should use
   bounded HTTP endpoints tied to the same snapshot token.
-- Use `@lucide/svelte` for future shell controls, importing individual icons and
-  pairing icon-only actions with accessible names.
+- Import icons individually from `@tabler/icons-svelte-runes/icons` and give
+  icon-only Spark buttons accessible names.
 - A refresh affordance can later call `setQuery` with the displayed filter when
   `needsRefresh` is true; the current empty chrome intentionally exposes only
   the structured error state.

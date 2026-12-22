@@ -103,7 +103,7 @@ If VS Code runs in a container or on a remote machine, the debugger address
 must reach Chromium from there; forward port 9222 or adjust `address`.
 Connection check: `curl http://127.0.0.1:9222/json/version`.
 
-Recommended workspace extensions cover Svelte, Tailwind, Go, and Mermaid
+Recommended workspace extensions cover Svelte, Go, and Mermaid
 previews. VS Code's Go settings use `/home/linuxbrew/.linuxbrew/bin/go` and the
 `dev` build tag. If Homebrew uses a different prefix, update `go.alternateTools`
 in `.vscode/settings.json` too. The Go extension discovers `GOROOT` from the
@@ -133,11 +133,11 @@ For direct Bun commands with the global tools on `PATH`:
 
 ```sh
 bun run --bun --filter @streamline/web check
-(cd web && bunx shadcn@latest add @spark/dialog-svelte)
+(cd web && bunx shadcn@latest add @spark/checkbox-svelte)
 ```
 
 The second command is an example for adding a missing Spark UI component.
-Button and the Modern theme are installed. See [the web instructions](../web/AGENTS.md)
+The default theme and viewer components are installed. See [the web instructions](../web/AGENTS.md)
 before working on UI.
 
 ### Offline Spark UI docs

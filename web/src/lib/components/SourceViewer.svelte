@@ -10,8 +10,8 @@
   import RowDetailPanel from '$lib/components/RowDetailPanel.svelte';
   import TableToolbar from '$lib/components/TableToolbar.svelte';
   import VirtualLogTable from '$lib/components/VirtualLogTable.svelte';
-  import SidePanel from '$lib/components/SidePanel.svelte';
-  import { COLUMNS_PANEL, ROW_DETAILS_PANEL } from '$lib/side-panels';
+  import ViewerPanels from '$lib/components/ViewerPanels.svelte';
+  import { COLUMNS_PANEL } from '$lib/side-panels';
   import { ViewerController } from '$lib/transport/viewer-controller';
   import type { ViewerState } from '$lib/transport/viewer-state';
 
@@ -61,8 +61,6 @@
 
   let rowLines = $state<1 | 2>(initial?.rowLines ?? 1);
   let columnsOpen = $state(COLUMNS_PANEL.initiallyOpen);
-  let columnsPanelWidth = $state<number>();
-  let detailsPanelWidth = $state<number>();
 
   // Own the controller for exactly the lifetime of the root Svelte component.
   onMount(() => {
@@ -122,67 +120,66 @@
   }
 </script>
 
-  <div class="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-    <SidePanel definition={COLUMNS_PANEL} open={columnsOpen} bind:preferredWidth={columnsPanelWidth}>
-      {#key editorRevision}
+<ViewerPanels {columnsOpen} {previewOpen}>
+  {#snippet sidebar()}
+    {#key editorRevision}
       <ColumnSidebar initialFilter={retainedSpec.filter} {viewer} appliedColumns={columnPaths} onApply={applyColumns} onApplyFilters={filters => { inheritOnRun = true; return controller.setFilters(filters); }} />
-      {/key}
-    </SidePanel>
-    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" aria-label="Streamline">
-      {#if viewer.error}
-        <div class="shrink-0 border-b border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">
-          {viewer.error.message}
-        </div>
-      {/if}
-      {#if viewer.session?.error && viewer.session.error.code !== viewer.error?.code}
-        <div class="shrink-0 border-b border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">
-          {viewer.session.error.message}
-        </div>
-      {/if}
-
-      <div class="min-h-0 min-w-0 flex-1">
-        {#if !viewer.session}
-          <div class="grid h-full place-items-center px-6 text-sm text-muted-foreground" role="status">Connecting…</div>
-        {:else if viewer.session.inputKind === 'pending'}
-          <div class="grid h-full place-items-center px-6 text-sm text-muted-foreground" role="status">{sourceId === 'stdin' ? 'Waiting for stdin…' : info?.state === 'stopped' ? 'Command stopped without output.' : info?.state === 'failed' ? 'Command failed without output.' : 'Waiting for command output…'}</div>
-        {:else if viewer.session.inputKind === 'raw'}
-          <RawOutput {viewer} {controller} label={sourceId === 'stdin' ? 'stdin' : 'command'} stopped={info?.state === 'stopped'} />
-        {:else if sourceId !== 'stdin' && viewer.session.inputStatus !== 'streaming' && viewer.displayed?.snapshot.processedThrough === '0'}
-          <div class="grid h-full place-items-center px-6 text-sm text-muted-foreground" role="status">{info?.state === 'stopped' ? 'Command stopped without output.' : info?.state === 'failed' ? 'Command failed without output.' : 'Command completed without output.'}</div>
-        {:else}
-          <VirtualLogTable
-            bind:this={table}
-            {viewer}
-            {controller}
-            {columns}
-            {rowLines}
-            onDateFormatChange={setDateFormat}
-            onColumnWidthsChange={widths => {
-              inheritOnRun = true;
-              columns = columns.map((column, index) => ({ ...column, width: widths[index] }));
-            }}
-            bind:activeRow
-            bind:navigator
-            onReset={() => { previewOpen = false; }}
-            onOpenDetails={() => { previewOpen = true; }}
-          />
-        {/if}
+    {/key}
+  {/snippet}
+  <main data-layout="frame" class="fill" aria-label="Streamline">
+    {#if viewer.error}
+      <div class="alert" data-layout="wide" role="alert">
+        {viewer.error.message}
       </div>
-      <TableToolbar bind:rowLines bind:columnsOpen showRowControls={viewer.session?.inputKind === 'records'} total={BigInt(viewer.displayed?.snapshot.matchedCount ?? 0)} {activeRow} {navigator} />
-      {#if viewer.session?.inputKind === 'records'}
-        {#key editorRevision}
+    {/if}
+    {#if viewer.session?.error && viewer.session.error.code !== viewer.error?.code}
+      <div class="alert" data-layout="wide" role="alert">
+        {viewer.session.error.message}
+      </div>
+    {/if}
+
+    <div data-layout="grow">
+      {#if !viewer.session}
+        <div class="fill empty" role="status">Connecting…</div>
+      {:else if viewer.session.inputKind === 'pending'}
+        <div class="fill empty" role="status">{sourceId === 'stdin' ? 'Waiting for stdin…' : info?.state === 'stopped' ? 'Command stopped without output.' : info?.state === 'failed' ? 'Command failed without output.' : 'Waiting for command output…'}</div>
+      {:else if viewer.session.inputKind === 'raw'}
+        <RawOutput {viewer} {controller} label={sourceId === 'stdin' ? 'stdin' : 'command'} stopped={info?.state === 'stopped'} />
+      {:else if sourceId !== 'stdin' && viewer.session.inputStatus !== 'streaming' && viewer.displayed?.snapshot.processedThrough === '0'}
+        <div class="fill empty" role="status">{info?.state === 'stopped' ? 'Command stopped without output.' : info?.state === 'failed' ? 'Command failed without output.' : 'Command completed without output.'}</div>
+      {:else}
+        <VirtualLogTable
+          bind:this={table}
+          {viewer}
+          {controller}
+          {columns}
+          {rowLines}
+          onDateFormatChange={setDateFormat}
+          onColumnWidthsChange={widths => {
+            inheritOnRun = true;
+            columns = columns.map((column, index) => ({ ...column, width: widths[index] }));
+          }}
+          bind:activeRow
+          bind:navigator
+          onReset={() => { previewOpen = false; }}
+          onOpenDetails={() => { previewOpen = true; }}
+        />
+      {/if}
+    </div>
+    <TableToolbar bind:rowLines bind:columnsOpen showRowControls={viewer.session?.inputKind === 'records'} total={BigInt(viewer.displayed?.snapshot.matchedCount ?? 0)} {activeRow} {navigator} />
+    {#if viewer.session?.inputKind === 'records'}
+      {#key editorRevision}
         <SearchEditor
           applied={retainedSpec.search}
           pending={viewer.pending !== undefined}
           onApply={search => { inheritOnRun = true; return controller.setSearch(search); }}
         />
-        {/key}
-      {/if}
-    </main>
-    <SidePanel definition={ROW_DETAILS_PANEL} open={previewOpen} bind:preferredWidth={detailsPanelWidth}>
-      {#if previewOpen}
-        <RowDetailPanel row={activeRow?.row} error={viewer.error?.message} {columns} onClose={() => { void keyboard.execute('preview.close'); }} />
-
-      {/if}
-    </SidePanel>
-  </div>
+      {/key}
+    {/if}
+  </main>
+  {#snippet details()}
+    {#if previewOpen}
+      <RowDetailPanel row={activeRow?.row} error={viewer.error?.message} {columns} onClose={() => { void keyboard.execute('preview.close'); }} />
+    {/if}
+  {/snippet}
+</ViewerPanels>

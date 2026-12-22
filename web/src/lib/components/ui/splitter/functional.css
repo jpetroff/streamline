@@ -1,0 +1,11 @@
+@layer spark.base {
+  :where([data-scope='splitter'][hidden]:not([hidden='until-found'])) {
+    display: none !important;
+  }
+  :where([data-scope='splitter'][data-part='resize-trigger']) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

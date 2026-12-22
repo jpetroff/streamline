@@ -1,7 +1,10 @@
 <script lang="ts">
+  import { Button } from '$lib/components/ui/button';
+  import { Input } from '$lib/components/ui/input';
+  import { ToggleGroup } from '$lib/components/ui/toggle-group';
   import { registerCommand } from '$lib/keyboard-context';
   import { parseRowJump, type ActiveRow, type RowNavigator } from '$lib/row-navigation';
-  import { PanelLeft } from '@lucide/svelte';
+  import PanelLeft from '@tabler/icons-svelte-runes/icons/layout-sidebar';
   import { COLUMNS_PANEL } from '$lib/side-panels';
 
   let { rowLines = $bindable(1), columnsOpen = $bindable(true), showRowControls = true, total = 0n, activeRow, navigator }: {
@@ -12,7 +15,7 @@
     columnsOpen?: boolean;
     showRowControls?: boolean;
   } = $props();
-  let jumpInput = $state<HTMLInputElement>();
+  let jumpInput = $state<HTMLInputElement | null>(null);
   let jumpScope = $state<HTMLDivElement>();
   let jump = $state('');
   let error = $state('');
@@ -28,38 +31,30 @@
   }
 </script>
 
-<section class="relative flex min-h-8 shrink-0 flex-wrap items-center gap-2 border-t bg-shell px-3 text-xs" aria-label="Table toolbar">
-  <button
-    type="button"
-    aria-label="Toggle columns and filters"
-    aria-expanded={columnsOpen}
-    aria-controls={COLUMNS_PANEL.id}
-    title={`${columnsOpen ? 'Hide' : 'Show'} columns and filters (${keyboard.label('Mod+B')} focuses columns)`}
-    class="grid size-6 shrink-0 place-items-center rounded border border-input hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    onclick={() => { columnsOpen = !columnsOpen; }}
-  ><PanelLeft size={16} aria-hidden="true" /></button>
+<section data-layout="wide row wrap" data-spark-layer="1" class="toolbar" aria-label="Table toolbar">
+  <Button variant="ghost" aria-label="Toggle columns and filters" aria-expanded={columnsOpen}
+    aria-controls={COLUMNS_PANEL.id} title={`${columnsOpen ? 'Hide' : 'Show'} columns and filters (${keyboard.label('Mod+B')} focuses columns)`}
+    onclick={() => { columnsOpen = !columnsOpen; }}>
+    {#snippet icon()}<PanelLeft />{/snippet}
+  </Button>
   {#if showRowControls}
-    <span class="text-muted-foreground">Rows</span>
-    <div class="inline-flex overflow-hidden rounded border border-input" role="group" aria-label="Row display">
-      {#each [1, 2] as lines}
-        <button
-          type="button"
-          aria-pressed={rowLines === lines}
-          title={lines === 1 ? 'Show one line per row' : 'Wrap up to two lines per row'}
-          class="h-6 px-2 aria-pressed:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          onclick={() => { rowLines = lines as 1 | 2; }}
-        >{lines === 1 ? '1 line' : '2 lines'}</button>
-      {/each}
-    </div>
-    <div bind:this={jumpScope} class="ml-auto flex items-center gap-2 py-1">
+    <span class="muted">Rows</span>
+    <ToggleGroup label="Row display" items={[{ value: '1', label: '1 line' }, { value: '2', label: '2 lines' }]}
+      parts={{ root: { value: [String(rowLines)], deselectable: false, onValueChange: ({ value }) => { rowLines = value[0] === '2' ? 2 : 1; } } }} />
+    <div bind:this={jumpScope} data-layout="row wrap push">
       <label for="jump-row">Jump to row</label>
-      <input bind:this={jumpInput} id="jump-row" type="text" inputmode="numeric" bind:value={jump} disabled={total === 0n}
+      <Input bind:ref={jumpInput} id="jump-row" type="text" inputmode="numeric" bind:value={jump} disabled={total === 0n}
         oninput={() => { error = ''; }} aria-invalid={!!error} aria-describedby="jump-row-error" aria-keyshortcuts={keyboard.aria('Ctrl+G')}
         title={keyboard.label('Ctrl+G')} placeholder={activeRow ? String(activeRow.offset + 1n) : '—'}
-        class="h-6 w-24 rounded border border-input bg-background px-2 outline-none focus:ring-2 focus:ring-ring" />
-      <span class="text-muted-foreground">of {String(total)}</span>
-      <button type="button" disabled={total === 0n} onclick={() => void go()} class="h-6 rounded border border-input px-2 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">Go</button>
+        parts={{ control: { class: 'jump-input' } }} />
+      <span class="muted">of {String(total)}</span>
+      <Button variant="outline" disabled={total === 0n} onclick={() => void go()}>Go</Button>
     </div>
-    <p id="jump-row-error" class="w-full text-xs text-destructive" aria-live="polite">{error}</p>
+    <p id="jump-row-error" class="error" aria-live="polite">{error}</p>
   {/if}
 </section>
+
+<style>
+  :global(.jump-input) { inline-size: 6rem; }
+  #jump-row-error:not(:empty) { flex-basis: 100%; }
+</style>

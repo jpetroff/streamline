@@ -1,6 +1,11 @@
 <script lang="ts">
-  import { Dialog } from 'bits-ui';
-  import { Settings } from '@lucide/svelte';
+  import { Button } from '$lib/components/ui/button';
+  import { Dialog } from '$lib/components/ui/dialog';
+  import { Field } from '$lib/components/ui/field';
+  import { Fieldset } from '$lib/components/ui/fieldset';
+  import { Input, NativeSelect, Textarea } from '$lib/components/ui/input';
+  import { Portal } from '$lib/components/ui/portal';
+  import Settings from '@tabler/icons-svelte-runes/icons/settings';
   import { registerCommand, registerOverlay } from '$lib/keyboard-context';
   import { HTTPConfigurationAPI, draftFromConfiguration, parseConfigurationDraft, issueText, type Configuration, type ConfigurationDraft, type ConfigurationEntry, type ConfigurationIssue, type ConfigurationListing } from '$lib/configurations';
   import { TransportError } from '$lib/transport/api';
@@ -9,6 +14,7 @@
   const api = new HTTPConfigurationAPI();
   let open = $state(false);
   let scope = $state<HTMLElement | null>(null);
+  let nameInput = $state<HTMLInputElement | null>(null);
   let listing = $state<ConfigurationListing>();
   let draft = $state<ConfigurationDraft>();
   let editingID = $state<string>();
@@ -23,8 +29,6 @@
   const dirty = $derived(!!draft && JSON.stringify(draft) !== baseline);
   const parsed = $derived(draft ? parseConfigurationDraft(draft) : undefined);
   const visibleIssues = $derived([...(parsed?.errors ?? []), ...(JSON.stringify(draft) === rejectedDraft ? serverIssues : [])]);
-  const button = 'rounded-md border px-3 py-1.5 text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40';
-  const input = 'w-full rounded-md border border-input bg-background px-2 py-2 text-xs outline-none focus:ring-2 focus:ring-ring';
 
   function guarded(action: () => void) {
     if (busy) return;
@@ -98,83 +102,117 @@
   }
 </script>
 
-<Dialog.Root bind:open={() => open, changeOpen}>
-  <Dialog.Trigger aria-label="Saved configurations" title="Saved configurations" class="shrink-0 rounded-md p-2 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Settings size={18} /></Dialog.Trigger>
-  <Dialog.Portal>
-    <Dialog.Overlay class="fixed inset-0 z-50 bg-black/60" />
-    <Dialog.Content bind:ref={scope}
-      onEscapeKeydown={event => { if (dirty || busy) { event.preventDefault(); changeOpen(false); } }}
-      onInteractOutside={event => { if (dirty || busy) { event.preventDefault(); changeOpen(false); } }} class="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[min(64rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-lg border bg-popover p-4 text-popover-foreground shadow-xl">
-      <div class="flex items-center justify-between gap-3">
-        <Dialog.Title class="text-base font-semibold">Saved configurations</Dialog.Title>
-        <button type="button" class={button} disabled={busy} onclick={() => changeOpen(false)}>Close</button>
-      </div>
-      <Dialog.Description class="text-xs text-muted-foreground">Save applied tab settings for reuse. Load prepares the active tab and command editor; click Run to execute.</Dialog.Description>
-      {#if listing}<p class="break-all font-mono text-xs text-muted-foreground">{listing.directory}</p>{/if}
-      <div class="flex flex-wrap gap-2">
-        <button type="button" class={button} disabled={busy} onclick={newEntry}>Save current as new</button>
-        <button type="button" class={button} disabled={busy || refreshing} onclick={() => void refresh()}>{refreshing ? 'Refreshing…' : 'Refresh'}</button>
-      </div>
-      {#if error}<p role="alert" class="text-xs text-destructive">{error}</p>{/if}
-      {#if status}<p role="status" class="text-xs">{status}</p>{/if}
-      {#if discardAction}
-        <div role="alert" class="space-y-2 rounded border p-3 text-xs">
-          <p>Save your changes or discard them before continuing.</p>
-          <div class="flex gap-2">
-            <button type="button" class={button} disabled={busy || !parsed?.document} onclick={async () => { const action = discardAction; await save(); if (!dirty) action?.(); }}>Save and continue</button>
-            <button type="button" class={button} onclick={() => { const action = discardAction; discardAction = undefined; draft = undefined; action?.(); }}>Discard changes</button>
-            <button type="button" class={button} onclick={() => { discardAction = undefined; }}>Keep editing</button>
+<Dialog.Root bind:open={() => open, changeOpen} lazyMount unmountOnExit>
+  <Dialog.Trigger>
+    {#snippet asChild(props)}
+      <Button {...props()} variant="ghost" aria-label="Saved configurations" title="Saved configurations">
+        {#snippet icon()}<Settings />{/snippet}
+      </Button>
+    {/snippet}
+  </Dialog.Trigger>
+  <Portal>
+    <Dialog.Backdrop />
+    <Dialog.Positioner>
+      <Dialog.Content bind:ref={scope} class="configuration-dialog">
+        <header data-layout="modal-header row between">
+          <Dialog.Title>Saved configurations</Dialog.Title>
+          <Button variant="ghost" disabled={busy} onclick={() => changeOpen(false)}>Close</Button>
+        </header>
+        <div data-layout="modal-content column">
+          <Dialog.Description>Save applied tab settings for reuse. Load prepares the active tab and command editor; click Run to execute.</Dialog.Description>
+          {#if listing}<p class="muted path">{listing.directory}</p>{/if}
+          <div data-layout="row wrap">
+            <Button disabled={busy} onclick={newEntry}>Save current as new</Button>
+            <Button variant="outline" disabled={busy || refreshing} onclick={() => void refresh()}>{refreshing ? 'Refreshing…' : 'Refresh'}</Button>
+          </div>
+          {#if error}<p role="alert" class="error">{error}</p>{/if}
+          {#if status}<p role="status">{status}</p>{/if}
+          {#if discardAction}
+            <div role="alert" data-layout="column outer" data-spark-layer="2">
+              <p>Save your changes or discard them before continuing.</p>
+              <div data-layout="row wrap">
+                <Button variant="outline" disabled={busy || !parsed?.document} onclick={async () => { const action = discardAction; await save(); if (!dirty) action?.(); }}>Save and continue</Button>
+                <Button variant="outline" onclick={() => { const action = discardAction; discardAction = undefined; draft = undefined; action?.(); }}>Discard changes</Button>
+                <Button variant="outline" onclick={() => { discardAction = undefined; nameInput?.focus(); }}>Keep editing</Button>
+              </div>
+            </div>
+          {/if}
+          <div data-layout="grid start" class="configuration-grid">
+            <div data-layout="column" aria-label="Saved configuration list">
+              {#if listing?.entries.length === 0}<p class="muted">No saved configurations yet.</p>{/if}
+              {#each listing?.entries ?? [] as entry (entry.id)}
+                <article data-layout="column outer" data-spark-layer="2" aria-label={entry.document.name}>
+                  <p>{entry.document.name}</p>
+                  <code class="truncate muted" title={entry.document.command}>{entry.document.command || 'No command'}</code>
+                  <div data-layout="row wrap">
+                    <Button variant="outline" disabled={busy} onclick={() => guarded(() => { void load(entry); })}>Load</Button>
+                    <Button variant="outline" disabled={busy} onclick={() => guarded(() => { void edit(entry, false); })}>Edit</Button>
+                    <Button variant="outline" disabled={busy} onclick={() => guarded(() => { void edit(entry, true); })}>Clone and edit</Button>
+                    <Button variant="outline" disabled={busy || refreshing} onclick={() => guarded(() => { void remove(entry); })}>Delete</Button>
+                  </div>
+                </article>
+              {/each}
+              {#each listing?.errors ?? [] as item}
+                <div role="alert" class="alert" data-layout="outer">
+                  <p>{item.file}: {item.message}</p>
+                  {#each item.issues ?? [] as issue}<p>{issueText(issue)}</p>{/each}
+                  <p>Correct this file in the configuration folder, then Refresh.</p>
+                </div>
+              {/each}
+            </div>
+            {#if draft}
+              <form aria-label="Configuration editor" onsubmit={event => { event.preventDefault(); void save(); }}>
+                <Fieldset.Root disabled={busy} data-layout="column">
+                  <div data-layout="row wrap">
+                    <Field parts={{ root: { 'data-layout': 'grow' } }}>
+                      {#snippet label()}Name{/snippet}
+                      <Input bind:ref={nameInput} bind:value={draft.name} />
+                    </Field>
+                    <Field>
+                      {#snippet label()}Output mode{/snippet}
+                      <NativeSelect bind:value={draft.mode}>
+                        <option value="auto">Auto</option><option value="text">Text</option><option value="json-document">JSON document</option>
+                      </NativeSelect>
+                    </Field>
+                  </div>
+                  {#if draft.mode === 'json-document'}<p class="muted">Rows appear after the complete JSON input is validated at EOF.</p>{/if}
+                  <Field>
+                    {#snippet label()}Command{/snippet}
+                    <Textarea rows={3} bind:value={draft.command} spellcheck={false} />
+                  </Field>
+                  <Field>
+                    {#snippet label()}Column setup (JSON){/snippet}
+                    <Textarea rows={7} bind:value={draft.columns} spellcheck={false} />
+                    {#snippet helperText()}Example: <code>{'[{"path":"message","dateFormat":"original","width":400}]'}</code>. Width is optional, in pixels (minimum 144).{/snippet}
+                  </Field>
+                  <Field>
+                    {#snippet label()}Filters and search (JSON){/snippet}
+                    <Textarea rows={9} bind:value={draft.filters} spellcheck={false} />
+                    {#snippet helperText()}Example: <code>{'{"filter":[],"search":{"text":"","mode":"plain","operator":"or"}}'}</code>{/snippet}
+                  </Field>
+                  <div aria-live="polite" data-layout="column">
+                    {#each visibleIssues as issue}<p class="error">{issue.field}: {issueText(issue)}</p>{/each}
+                    {#each parsed?.warnings ?? [] as issue}<p class="muted">Browser regex check: {issueText(issue)} Go validates support on Save.</p>{/each}
+                  </div>
+                  <div data-layout="row">
+                    <Button data-layout="push" variant="outline" onclick={() => guarded(() => { draft = undefined; })}>Cancel</Button>
+                    <Button type="submit" disabled={!parsed?.document}>{busy ? 'Saving…' : 'Save'}</Button>
+                  </div>
+                </Fieldset.Root>
+              </form>
+            {:else}<p class="muted">Save the current tab, or edit or clone a saved entry.</p>{/if}
           </div>
         </div>
-      {/if}
-      <div class="grid min-h-0 gap-4 md:grid-cols-[minmax(14rem,1fr)_minmax(0,2fr)]">
-        <div class="space-y-2" aria-label="Saved configuration list">
-          {#if listing?.entries.length === 0}<p class="py-3 text-xs text-muted-foreground">No saved configurations yet.</p>{/if}
-          {#each listing?.entries ?? [] as entry (entry.id)}
-            <article class="space-y-2 rounded-md border p-3" aria-label={entry.document.name}>
-              <p class="break-words text-sm font-medium">{entry.document.name}</p>
-              <code class="block truncate text-xs text-muted-foreground" title={entry.document.command}>{entry.document.command || 'No command'}</code>
-              <div class="flex flex-wrap gap-1">
-                <button type="button" class={button} disabled={busy} onclick={() => guarded(() => { void load(entry); })}>Load</button>
-                <button type="button" class={button} disabled={busy} onclick={() => guarded(() => { void edit(entry, false); })}>Edit</button>
-                <button type="button" class={button} disabled={busy} onclick={() => guarded(() => { void edit(entry, true); })}>Clone and edit</button>
-                <button type="button" class={button} disabled={busy || refreshing} onclick={() => guarded(() => { void remove(entry); })}>Delete</button>
-              </div>
-            </article>
-          {/each}
-          {#each listing?.errors ?? [] as item}
-            <div role="alert" class="break-words rounded border border-destructive/30 p-3 text-xs text-destructive">
-              <p>{item.file}: {item.message}</p>
-              {#each item.issues ?? [] as issue}<p>{issueText(issue)}</p>{/each}
-              <p>Correct this file in the configuration folder, then Refresh.</p>
-            </div>
-          {/each}
-        </div>
-        {#if draft}
-          <form class="min-w-0 space-y-3" aria-label="Configuration editor" onsubmit={event => { event.preventDefault(); void save(); }}>
-            <fieldset disabled={busy} class="min-w-0 space-y-3">
-              <div class="flex gap-3">
-                <label class="min-w-0 flex-1 space-y-1 text-xs">Name<input class={input} bind:value={draft.name} /></label>
-                <label class="space-y-1 text-xs">Output mode<select class={input} bind:value={draft.mode}><option value="auto">Auto</option><option value="text">Text</option><option value="json-document">JSON document</option></select></label>
-              </div>
-              {#if draft.mode === 'json-document'}<p class="text-xs text-muted-foreground">Rows appear after the complete JSON input is validated at EOF.</p>{/if}
-              <label class="block space-y-1 text-xs">Command<textarea class={`${input} min-h-20 font-mono`} rows="3" bind:value={draft.command} spellcheck="false"></textarea></label>
-              <label class="block space-y-1 text-xs">Column setup (JSON)<textarea class={`${input} min-h-32 font-mono`} rows="7" bind:value={draft.columns} spellcheck="false" aria-describedby="saved-columns-help"></textarea></label>
-              <p id="saved-columns-help" class="text-xs text-muted-foreground">Example: <code>{'[{"path":"message","dateFormat":"original","width":400}]'}</code>. Width is optional, in pixels (minimum 144).</p>
-              <label class="block space-y-1 text-xs">Filters and search (JSON)<textarea class={`${input} min-h-40 font-mono`} rows="9" bind:value={draft.filters} spellcheck="false" aria-describedby="saved-filters-help"></textarea></label>
-              <p id="saved-filters-help" class="text-xs text-muted-foreground">Example: <code>{'{"filter":[],"search":{"text":"","mode":"plain","operator":"or"}}'}</code></p>
-              <div aria-live="polite" class="space-y-1 text-xs">
-                {#each visibleIssues as issue}<p class="text-destructive">{issue.field}: {issueText(issue)}</p>{/each}
-                {#each parsed?.warnings ?? [] as issue}<p class="text-muted-foreground">Browser regex check: {issueText(issue)} Go validates support on Save.</p>{/each}
-              </div>
-              <div class="flex justify-end gap-2">
-                <button type="button" class={button} onclick={() => guarded(() => { draft = undefined; })}>Cancel</button>
-                <button type="submit" class={button} disabled={!parsed?.document}>{busy ? 'Saving…' : 'Save'}</button>
-              </div>
-            </fieldset>
-          </form>
-        {:else}<p class="py-3 text-sm text-muted-foreground">Save the current tab, or edit or clone a saved entry.</p>{/if}
-      </div>
-    </Dialog.Content>
-  </Dialog.Portal>
+      </Dialog.Content>
+    </Dialog.Positioner>
+  </Portal>
 </Dialog.Root>
+
+<style>
+  :global(.configuration-dialog) { inline-size: min(64rem, 100%); max-block-size: 92vh; overflow: auto; }
+  .path { font-family: var(--font-family-mono); overflow-wrap: anywhere; }
+  .configuration-grid > * { min-width: 0; }
+  @media (min-width: 48rem) {
+    .configuration-grid { grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr); }
+  }
+</style>

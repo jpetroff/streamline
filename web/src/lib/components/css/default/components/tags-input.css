@@ -1,0 +1,75 @@
+/*
+ * TagsInput: chips and a text input that wrap inside one field box.
+ * Parts: Root, Label, Control, Item, ItemPreview, ItemText, ItemDeleteTrigger, ItemInput, Input, ClearTrigger
+ */
+@layer spark.components {
+  :where([data-scope='tags-input'][data-part='root']) {
+    display: grid;
+    gap: var(--space-field-gap);
+    /* Rows keep their height when a parent stretches the root, such as a form grid
+       row beside a taller field; the label stays next to its control. */
+    align-content: start;
+    min-inline-size: 0;
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='tags-input'][data-part='label']) {
+    font-weight: var(--font-weight-label);
+    color: var(--color-text-primary);
+  }
+
+  /* Field surface, its focus ring and disabled control come from patterns.css, and so does
+     the end padding: the clear button sits in the end icon column of every field. Chips
+     wrap onto more rows and sit one list inset from the start and block edges, less where a
+     chip (its tallest line plus its edge) would not fit one row (R) otherwise, so a one-row
+     control is R tall like every field; the text cursor stays also when disabled. */
+  :where([data-scope='tags-input'][data-part='control']) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-list-inset);
+    padding-block: max(
+      0px,
+      min(
+        var(--space-list-inset),
+        calc(
+          (var(--size-row-min) - max(var(--line-height-control), var(--size-icon))) / 2 - 2 *
+            var(--size-border)
+        )
+      )
+    );
+    padding-inline-start: var(--space-list-inset);
+    min-inline-size: 0;
+    cursor: text;
+  }
+
+  /* A bare input (patterns.css) whose text starts in the same column as an Input's. */
+  :where([data-scope='tags-input'][data-part='input']) {
+    min-inline-size: 6rem;
+    padding-inline: calc(var(--space-row-inline) - var(--space-list-inset));
+  }
+
+  /*
+   * ItemDeleteTrigger and ClearTrigger render Button variant="inline" (button.css): one icon
+   * tall, so neither changes the chip or control height. The delete button has no backdrop and
+   * a half-unit inset, so its hit area and focus ring stay inside the chip at every density.
+   */
+  :where([data-scope='tags-input'][data-part='item-delete-trigger']) {
+    --s-button--inline-inset: calc(var(--space-unit) / 2);
+  }
+
+  /* Pushed to the end of its row. */
+  :where([data-scope='tags-input'][data-part='clear-trigger']) {
+    margin-inline-start: auto;
+  }
+
+  :where([data-scope='tags-input'][data-part='item-input']) {
+    min-inline-size: 4rem;
+    padding-inline: var(--space-content-gap);
+    border: var(--size-border) solid var(--color-border-control);
+    border-radius: var(--radius-control);
+    background-color: var(--color-background-field);
+    color: inherit;
+    outline: none;
+  }
+}

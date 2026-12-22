@@ -10,7 +10,7 @@ binary. Source data and browser session preferences remain in memory.
 | [configuration](../internal/configuration/) | `Document`, strict decoding, semantic validation, directory resolution, file store |
 | [configurations.go](../internal/httpapi/configurations.go) | List/get/create/update/validate routes; injected through `NewConfiguredSourceHandler` |
 | [configurations.ts](../web/src/lib/configurations.ts) | TypeScript document/draft types, serialization, validation feedback, HTTP client |
-| [ConfigurationSettings.svelte](../web/src/lib/components/ConfigurationSettings.svelte) | Toolbar trigger, Bits UI dialog, entry list, editor, clone, dirty-state guards |
+| [ConfigurationSettings.svelte](../web/src/lib/components/ConfigurationSettings.svelte) | Toolbar trigger, Spark UI dialog, entry list, editor, clone, dirty-state guards |
 | [SourceViewer.svelte](../web/src/lib/components/SourceViewer.svelte), [App.svelte](../web/src/App.svelte) | Live snapshots, configuration application, command preparation, selection/source guards |
 | [tabs.ts](../web/src/lib/tabs.ts) | Local prepared settings, per-tab drafts/preferences, stable identity through capture replacement |
 | [viewer-controller.ts](../web/src/lib/transport/viewer-controller.ts) | `setQueryAndWait`: settle on displayed replacement, failure, supersession, or disposal |

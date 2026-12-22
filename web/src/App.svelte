@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { Button } from '$lib/components/ui/button';
+  import { Field } from '$lib/components/ui/field';
+  import { NativeSelect, Textarea } from '$lib/components/ui/input';
+  import { Tabs } from '$lib/components/ui/tabs';
   import { onMount, tick } from 'svelte';
   import type { SourceMode } from '$lib/transport/types';
   import { provideKeyboard } from '$lib/keyboard-context';
@@ -14,7 +18,7 @@
   const tabs = new TabController(api);
   let tabState = $state.raw<TabState>(tabs.state);
   let activeViewer = $state<ReturnType<typeof SourceViewer>>();
-  let commandInput = $state<HTMLTextAreaElement>();
+  let commandInput = $state<HTMLTextAreaElement | null>(null);
   let connectionError = $state('');
   const selected = $derived(tabState.tabs.find(tab => tab.id === tabState.selected)!);
   const running = $derived(selected.info && ['starting', 'running', 'stopping'].includes(selected.info.state));
@@ -31,6 +35,9 @@
     return () => { alive = false; unsubscribe(); abort.abort(); events.close(); detachKeyboard(); };
   });
 
+  function selectTab(id: string) {
+    if (id && id !== selected.id) tabs.select(id);
+  }
   async function openTab() {
     tabs.open();
     await tick(); commandInput?.focus();
@@ -80,54 +87,65 @@
   <meta name="description" content="Local streaming log viewer" />
 </svelte:head>
 
-<div class="flex h-full min-w-0 flex-col bg-background text-foreground">
-  <header class="flex min-h-12 shrink-0 items-end gap-3 border-b bg-shell px-3" aria-label="Application toolbar">
-    <SourceTabs tabs={tabState.tabs} selected={tabState.selected} onSelect={id => tabs.select(id)} onOpen={() => void openTab()} onClose={id => tabs.close(id)} />
-    <div class="shrink-0 self-center"><ConfigurationSettings capture={captureConfiguration} onLoad={loadConfiguration} /></div>
+<Tabs.Root data-layout="frame" class="fill" value={selected.id}
+  onValueChange={({ value }) => selectTab(value)}
+  onFocusChange={({ focusedValue }) => selectTab(focusedValue)}
+  ids={{ trigger: id => `source-tab-${id}`, content: id => `source-panel-${id}` }}>
+  <header data-layout="wide row" data-spark-layer="1" class="bar" aria-label="Application toolbar">
+    <SourceTabs tabs={tabState.tabs} selected={tabState.selected} onOpen={() => void openTab()} onClose={id => tabs.close(id)} />
+    <ConfigurationSettings capture={captureConfiguration} onLoad={loadConfiguration} />
   </header>
-  <div role="tabpanel" tabindex="0" id={`source-panel-${selected.id}`} aria-labelledby={`source-tab-${selected.id}`} class="flex min-h-0 min-w-0 flex-1 flex-col">
-    <div role="group" aria-label="Source controls" class="flex shrink-0 items-center gap-3 px-3 pt-2 pb-2 {selected.id === 'stdin' ? 'border-b' : ''}">
-      <label for="input-source" class="text-xs text-muted-foreground">Input source</label>
-      <select id="input-source" value={selected.id === 'stdin' ? 'stdin' : 'command'} disabled={selected.id === 'stdin' || !!selected.pending}
-        class="h-8 min-w-32 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-60">
+  <Tabs.Content value={selected.id} data-layout="frame grow" class="source-panel">
+    <div role="group" aria-label="Source controls" data-layout="wide row" class="bar">
+      <label for="input-source" class="muted">Input source</label>
+      <NativeSelect id="input-source" value={selected.id === 'stdin' ? 'stdin' : 'command'}
+        disabled={selected.id === 'stdin' || !!selected.pending} parts={{ control: { class: 'source-select' } }}>
         {#if selected.id === 'stdin'}<option value="stdin">stdin</option>{:else}<option value="command">command</option><option value="file" disabled>file</option>{/if}
-      </select>
+      </NativeSelect>
     </div>
     {#if selected.id !== 'stdin'}
-      <form class="shrink-0 space-y-2 border-b px-3 pb-2" aria-label="Run command" onsubmit={event => { event.preventDefault(); run(); }}>
-        <div class="flex flex-wrap items-start gap-2">
-          <label for="command-input" class="sr-only">Command</label>
-          <textarea id="command-input" bind:this={commandInput} value={selected.command} oninput={event => tabs.patch(selected.id, { command: event.currentTarget.value })}
-            rows="2" placeholder="ssh -o BatchMode=yes host 'journalctl -f -o json --no-pager'" spellcheck="false"
-            class="min-w-40 flex-1 resize-y rounded border border-input bg-background p-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring"></textarea>
-          <label class="flex flex-col gap-1 text-xs">Output mode
-            <select value={selected.mode} onchange={event => tabs.patch(selected.id, { mode: event.currentTarget.value as SourceMode })}
-              class="h-8 rounded border border-input bg-background px-2"><option value="auto">Auto</option><option value="text">Text</option><option value="json-document">JSON document</option></select>
-          </label>
-          <button type="submit" disabled={!!selected.pending || !selected.command.trim()} class="mt-5 rounded bg-primary px-3 py-2 text-xs text-primary-foreground disabled:opacity-40">{selected.pending === 'run' ? 'Starting…' : 'Run'}</button>
+      <form data-layout="wide column" class="bar" aria-label="Run command" onsubmit={event => { event.preventDefault(); run(); }}>
+        <div data-layout="row wrap end">
+          <Textarea id="command-input" aria-label="Command" bind:ref={commandInput} value={selected.command}
+            oninput={event => tabs.patch(selected.id, { command: event.currentTarget.value })}
+            rows={2} placeholder="ssh -o BatchMode=yes host 'journalctl -f -o json --no-pager'" spellcheck={false}
+            parts={{ control: { class: 'command-editor' } }} />
+          <Field>
+            {#snippet label()}Output mode{/snippet}
+            <NativeSelect value={selected.mode} onchange={event => tabs.patch(selected.id, { mode: event.currentTarget.value as SourceMode })}>
+              <option value="auto">Auto</option><option value="text">Text</option><option value="json-document">JSON document</option>
+            </NativeSelect>
+          </Field>
+          <Button type="submit" disabled={!!selected.pending || !selected.command.trim()}>{selected.pending === 'run' ? 'Starting…' : 'Run'}</Button>
         </div>
-        <p class="text-xs text-muted-foreground">{selected.mode === 'auto' ? 'Auto detects structured logs; plain output appears when the command ends. Choose Text to view every line live.' : selected.mode === 'json-document' ? 'JSON document displays one row per object after the complete input is validated at EOF.' : 'Text displays each output line immediately.'}</p>
+        <p class="muted">{selected.mode === 'auto' ? 'Auto detects structured logs; plain output appears when the command ends. Choose Text to view every line live.' : selected.mode === 'json-document' ? 'JSON document displays one row per object after the complete input is validated at EOF.' : 'Text displays each output line immediately.'}</p>
       </form>
     {/if}
     {#if selected.info?.kind === 'command'}
-      <div class="flex shrink-0 items-center gap-2 border-b px-3 py-2 text-xs" aria-label="Command controls">
-        <code class="min-w-0 flex-1 truncate" title={selected.info.command}>{selected.info.command}</code>
+      <div data-layout="wide row" class="bar" aria-label="Command controls">
+        <code data-layout="grow" class="truncate" title={selected.info.command}>{selected.info.command}</code>
         <span role="status">{selected.info.state}{selected.info.exitCode !== undefined && selected.info.exitCode >= 0 ? ` · exit ${selected.info.exitCode}` : ''}</span>
-        {#if running}<button type="button" disabled={!!selected.pending || selected.info.state === 'stopping'} onclick={() => void tabs.stop(selected.id)} class="rounded border px-2 py-1 disabled:opacity-40">Stop</button>{/if}
-        <button type="button" disabled={!!selected.pending} onclick={() => run(true)} class="rounded border px-2 py-1 disabled:opacity-40">Run again</button>
+        {#if running}<Button variant="outline" disabled={!!selected.pending || selected.info.state === 'stopping'} onclick={() => void tabs.stop(selected.id)}>Stop</Button>{/if}
+        <Button variant="outline" disabled={!!selected.pending} onclick={() => run(true)}>Run again</Button>
       </div>
     {/if}
-    {#if selected.error || connectionError}<div role="alert" class="shrink-0 border-b border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">{selected.error || connectionError}</div>{/if}
+    {#if selected.error || connectionError}<div role="alert" data-layout="wide" class="alert">{selected.error || connectionError}</div>{/if}
     {#key `${selected.id}:${selected.sourceId ?? ''}`}
       {@const id = selected.id}
       {@const sourceId = selected.sourceId}
       {#if sourceId}
         <SourceViewer bind:this={activeViewer} {sourceId} info={selected.info} preferences={selected.preferences} onSave={saved => tabs.save(id, sourceId, saved)} />
       {:else}
-        <div class="grid min-h-0 flex-1 place-items-center px-6 text-sm text-muted-foreground" role="status">
+        <div data-layout="grow" class="empty" role="status">
           {selected.pending === 'run' ? 'Starting command…' : 'Enter a command and click Run to view its output.'}
         </div>
       {/if}
     {/key}
-  </div>
-</div>
+  </Tabs.Content>
+</Tabs.Root>
+
+<style>
+  :global(.source-panel) { padding: 0; }
+  :global(.source-select) { inline-size: 9rem; }
+  :global(.command-editor) { flex: 1 1 16rem; }
+</style>

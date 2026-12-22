@@ -191,7 +191,7 @@ for (const lines of [1, 2]) {
   test(`${lines}-line rows preserve paused anchors and live following through layout changes`, async ({ page }) => {
     const fixture = await mockViewer(page);
     await wideColumns(page);
-    await page.getByRole('button', { name: lines === 1 ? '1 line' : '2 lines', exact: true }).click();
+    await page.getByRole('radio', { name: lines === 1 ? '1 line' : '2 lines', exact: true }).click();
     await openDetails(page);
     const rowHeight = lines === 1 ? 24 : 40;
     const anchor = 450 * rowHeight + 7;

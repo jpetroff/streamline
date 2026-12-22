@@ -11,7 +11,7 @@
   },
   "aliases": {
     "components": "$lib/components",
-    "utils": "$lib/utils",
+    "utils": "$lib/components/ui/_spark/utils/spark-utils",
     "ui": "$lib/components/ui",
     "hooks": "$lib/hooks",
     "lib": "$lib"

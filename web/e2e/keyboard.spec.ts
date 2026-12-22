@@ -262,3 +262,23 @@ for (const platform of ['MacIntel', 'Win32']) {
     await expect(page.getByRole('textbox', { name: 'Jump to row' })).toBeFocused();
   });
 }
+
+test('search choices stay selected and line errors are available from the keyboard', async ({ page }) => {
+  const fixture = await mockViewer(page);
+  const regexp = page.getByRole('radio', { name: 'Regexp' });
+  await regexp.click();
+  await regexp.click();
+  await expect(regexp).toBeChecked();
+  await page.getByRole('radio', { name: 'AND', exact: true }).click();
+  await search(page).fill('timeout\n(');
+  await search(page).press('Shift+Tab');
+  const error = page.getByRole('button', { name: 'Error on line 2' });
+  await expect(error).toBeFocused();
+  await expect(page.getByRole('tooltip')).toContainText(/invalid regular expression/i);
+  await error.press('Tab');
+  await expect(search(page)).toBeFocused();
+  await expect(page.getByRole('tooltip')).toBeHidden();
+  await search(page).fill('timeout\nrefused');
+  await search(page).press('Control+Enter');
+  await expect.poll(() => fixture.specs.at(-1)?.search).toEqual({ text: 'timeout\nrefused', mode: 'regexp', operator: 'and' });
+});

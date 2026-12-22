@@ -26,28 +26,28 @@
   }
 </script>
 
-<section class="flex h-full min-h-0 flex-col bg-background" aria-label={`Raw ${label} output`}>
+<section data-layout="frame" class="fill" aria-label={`Raw ${label} output`}>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (scrollable output must be keyboard-focusable) -->
   <div
     bind:this={scrollElement}
     onscroll={requestMore}
-    class="min-h-0 flex-1 overflow-auto"
+    data-layout="grow" class="scroll"
     role="region"
     aria-label={`Scrollable raw ${label} text`}
     tabindex="0"
   >
     {#if viewer.raw?.totalChunks === '0'}
-      <div class="grid h-full place-items-center px-6 text-sm text-muted-foreground" role="status">
+      <div class="empty fill" role="status">
         {label === 'stdin' ? 'No stdin output.' : stopped ? 'Command stopped without output.' : viewer.session?.inputStatus === 'error' ? 'Command failed without output.' : 'Command completed without output.'}
       </div>
     {:else if content === '' && viewer.raw?.loading}
-      <div class="grid h-full place-items-center px-6 text-sm text-muted-foreground" role="status">
+      <div class="empty fill" role="status">
         Loading raw output…
       </div>
     {:else}
-      <pre class="m-0 min-w-max p-4 font-mono text-xs leading-5 text-foreground">{content}</pre>
+      <pre data-layout="outer">{content}</pre>
       {#if viewer.raw?.loading}
-        <div class="px-4 pb-3 font-mono text-xs text-muted-foreground" role="status">Loading more…</div>
+        <div class="muted" data-layout="wide" role="status">Loading more…</div>
       {/if}
     {/if}
   </div>

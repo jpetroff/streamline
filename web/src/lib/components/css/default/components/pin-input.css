@@ -1,0 +1,39 @@
+/*
+ * PinInput: square single-character boxes.
+ * Parts: Root, Label, Control, Input
+ * Each input takes field surface and disabled control (patterns.css).
+ */
+@layer spark.components {
+  :where([data-scope='pin-input'][data-part='root']) {
+    display: grid;
+    gap: var(--space-field-gap);
+    /* Rows keep their height when a parent stretches the root, such as a form grid
+       row beside a taller field; the label stays next to its control. */
+    align-content: start;
+    min-inline-size: 0;
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='pin-input'][data-part='label']) {
+    font-weight: var(--font-weight-label);
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='pin-input'][data-part='control']) {
+    display: flex;
+    gap: var(--space-content-gap);
+  }
+
+  :where([data-scope='pin-input'][data-part='input']) {
+    inline-size: var(--size-row-min);
+    min-inline-size: 0;
+    block-size: var(--size-row-min);
+    padding: 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+
+    &:where([data-complete]) {
+      border-color: var(--color-border-selected);
+    }
+  }
+}

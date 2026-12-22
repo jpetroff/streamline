@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { Button } from '$lib/components/ui/button';
+  import { NativeSelect } from '$lib/components/ui/input';
+  import { Skeleton } from '$lib/components/ui/skeleton';
+  import { Table } from '$lib/components/ui/table';
   import { registerCommand } from '$lib/keyboard-context';
   import { clampRow, type ActiveRow, type RowNavigator } from '$lib/row-navigation';
   import { get } from 'svelte/store';
@@ -49,8 +53,8 @@
     onReset: () => void;
     onOpenDetails: () => void;
   } = $props();
-  let scrollElement = $state<HTMLDivElement>();
-  let headerElement: HTMLDivElement;
+  let scrollElement = $state<HTMLTableSectionElement | null>(null);
+  let headerElement = $state<HTMLTableSectionElement | null>(null);
   let viewportWidth = $state(0);
   let viewportHeight = $state(0);
   let horizontalOffset = $state(0);
@@ -82,7 +86,7 @@
     ? minimumTableWidth
     : `max(${viewportWidth}px, ${minimumTableWidth})`);
 
-  const virtualizer = createVirtualizer<HTMLDivElement, HTMLDivElement>({
+  const virtualizer = createVirtualizer<HTMLTableSectionElement, HTMLTableRowElement>({
     count: 0,
     getScrollElement: () => scrollElement ?? null,
     estimateSize: () => ROW_HEIGHT,
@@ -112,9 +116,9 @@
   });
 
   const keyboard = registerCommand({ id: 'rows.preview', label: 'Open row preview', bindings: ['Shift+Enter'],
-    scope: () => scrollElement, when: () => !!activeRow, handler: () => onOpenDetails() });
+    scope: () => scrollElement ?? undefined, when: () => !!activeRow, handler: () => onOpenDetails() });
   for (const [suffix, key, delta] of [['up', 'ArrowUp', -1n], ['down', 'ArrowDown', 1n], ['pageUp', 'PageUp', -10n], ['pageDown', 'PageDown', 10n]] as const) {
-    registerCommand({ id: `rows.${suffix}`, label: `Move ${delta} rows`, bindings: [key], scope: () => scrollElement,
+    registerCommand({ id: `rows.${suffix}`, label: `Move ${delta} rows`, bindings: [key], scope: () => scrollElement ?? undefined,
       repeat: true, when: () => total > 0n, handler: () => navigate((activeRow?.offset ?? total - 1n) + delta, true) });
     registerCommand({ id: `rows.global.${suffix}`, label: `Move ${delta} rows globally`,
       bindings: [`Ctrl+Alt+${delta === -10n || delta === 10n ? 'Shift+' : ''}${delta < 0n ? 'ArrowUp' : 'ArrowDown'}`],
@@ -265,7 +269,7 @@
   });
 
   /** Measure usable space, excluding native scrollbars, for both header and virtualizer. */
-  function observeViewport(instance: Virtualizer<HTMLDivElement, HTMLDivElement>, callback: (rect: Rect) => void) {
+  function observeViewport(instance: Virtualizer<HTMLTableSectionElement, HTMLTableRowElement>, callback: (rect: Rect) => void) {
     const element = instance.scrollElement;
     if (!element) return;
     let previousWidth = -1;
@@ -430,156 +434,139 @@
   function minBigInt(left: bigint, right: bigint) { return left < right ? left : right; }
 </script>
 
-<section class="flex h-full min-h-0 min-w-0 flex-col bg-background" class:resizing={resize !== undefined} aria-label="Log output">
-  <div
-    class="flex min-h-0 min-w-0 flex-1 flex-col"
-    role="table"
-    aria-label="Log records"
-    aria-busy={viewer.pending !== undefined}
-    aria-colcount={columns.length}
-  >
-    <div class="shrink-0 overflow-clip" style:width={`${viewportWidth}px`}>
-      <div
-        bind:this={headerElement}
-        class="grid h-9 shrink-0 border-b bg-table-header font-mono text-xs font-medium tracking-[0.04em] text-muted-foreground"
-        style={`width: ${tableWidth}; transform: translateX(${-horizontalOffset}px); grid-template-columns: ${gridTemplate};`}
-        role="rowgroup"
-      >
-        <div role="row" class="contents">
-          {#each columns as column, index (`${index}:${column.path}`)}
-            <div class="relative flex min-w-0 items-center gap-2 border-r px-3" role="columnheader">
-              <span class="min-w-0 flex-1 truncate" title={column.path}>{column.path}</span>
-              {#if isDateColumnPath(column.path)}
-                <label class="shrink-0">
-                  <span class="sr-only">Date display for {column.path}</span>
-                  <select
-                    value={column.dateFormat}
-                    onchange={event => onDateFormatChange(index, event.currentTarget.value as DateDisplayFormat)}
-                    aria-label={`Date display for ${column.path}`}
-                    title="Date display format"
-                    class="h-6 max-w-24 rounded border border-input bg-background px-1 font-sans text-[0.6875rem] font-normal tracking-normal text-foreground outline-none focus:ring-2 focus:ring-ring"
-                  >
-                    {#each DATE_FORMAT_OPTIONS as option}
-                      <option value={option.value}>{option.label}</option>
-                    {/each}
-                  </select>
-                </label>
-              {/if}
-              <button
-                type="button"
-                class="resize-handle"
-                class:active={resize?.index === index}
-                aria-label={`Resize ${column.path} column`}
-                onpointerdown={event => startResize(event, index)}
-                onpointermove={moveResize}
-                onpointerup={endResize}
-                onpointercancel={endResize}
-                onlostpointercapture={endResize}
-                onkeydown={event => resizeWithKeyboard(event, index)}
-              ></button>
-            </div>
-          {/each}
-        </div>
-      </div>
-    </div>
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex (Stable keyboard focus fallback for virtualized rows.) -->
-    <div
-      bind:this={scrollElement}
-      class="table-viewport relative min-h-0 min-w-0 flex-1"
-      role="rowgroup"
-      aria-label="Scrollable log records"
-      tabindex={activeMounted ? -1 : 0}
-      onscroll={handleScroll}
-      onwheel={event => { if (event.deltaY > 0) resumeFromScroll(); }}
-    >
-      <div class="min-h-full" style={`width: ${tableWidth};`}>
-        {#if !viewer.displayed}
-          <div class="sticky left-0 grid place-items-center px-6 text-sm text-muted-foreground" style:width={`${viewportWidth}px`} style:min-height={`${viewportHeight}px`} role="status">
-            {#if viewer.pending}
-              Preparing logs{viewer.pending.progress === undefined ? '…' : `… ${Math.round(viewer.pending.progress * 100)}%`}
-            {:else}
-              Connecting…
+<section class="fill" data-layout="frame" class:resizing={resize !== undefined} aria-label="Log output">
+  <Table.Root role="table" data-layout="grow frame" class="logs" aria-label="Log records"
+    aria-busy={viewer.pending !== undefined} aria-colcount={columns.length}
+    style={`--table-width: ${tableWidth}; --table-columns: ${gridTemplate};`}>
+    <Table.Header bind:ref={headerElement} role="rowgroup" data-spark-layer="1"
+      class="log-header" style={`width: ${viewportWidth}px`}>
+      <Table.Row role="row" style={`transform: translateX(${-horizontalOffset}px)`}>
+        {#each columns as column, index (`${index}:${column.path}`)}
+          <Table.HeaderCell data-layout="row" role="columnheader">
+            <span data-layout="grow" class="truncate" title={column.path}>{column.path}</span>
+            {#if isDateColumnPath(column.path)}
+              <NativeSelect value={column.dateFormat} parts={{ control: { class: 'date-format' } }}
+                onchange={event => onDateFormatChange(index, event.currentTarget.value as DateDisplayFormat)}
+                aria-label={`Date display for ${column.path}`} title="Date display format">
+                {#each DATE_FORMAT_OPTIONS as option}<option value={option.value}>{option.label}</option>{/each}
+              </NativeSelect>
             {/if}
-          </div>
-        {:else if total === 0n}
-          <div class="sticky left-0 grid place-items-center px-6 text-sm text-muted-foreground" style:width={`${viewportWidth}px`} style:min-height={`${viewportHeight}px`} role="status">
-            No log records.
-          </div>
-        {:else}
-          <div class="relative w-full" style={`height: ${$virtualizer.getTotalSize()}px;`}>
-            {#each $virtualizer.getVirtualItems() as item (item.key)}
-              {@const logicalIndex = segmentBase + BigInt(item.index)}
-              {@const row = rowsByOffset.get(logicalIndex.toString())}
-              {@const isSelected = logicalIndex === activeRow?.offset}
-              <!-- svelte-ignore a11y_click_events_have_key_events (Row keyboard commands are handled by the shared window capture registry.) -->
-              <div
-                class={`absolute left-0 top-0 grid w-full border-b border-border/70 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isSelected ? 'bg-accent' : 'hover:bg-row-hover'}`}
-                style={`height: ${item.size}px; transform: translateY(${item.start}px); grid-template-columns: ${gridTemplate};`}
-                role="row"
-                aria-busy={row === undefined}
-                aria-current={isSelected ? 'true' : undefined}
-                data-offset={String(logicalIndex)}
-                aria-keyshortcuts={keyboard.aria('Shift+Enter')}
-                tabindex={isSelected ? 0 : -1}
-                onmousedown={event => preventShiftSelection(event, row)}
-                onclick={event => handleRowClick(event, row, logicalIndex)}
-              >
-                {#if row}
-                  {#each columns as column, index (`${index}:${column.path}`)}
-                    {@const value = resolveRowColumnValue(row, column.path)}
-                    {@const formatted = formatColumnValue(value, column.dateFormat)}
-                    <span
-                      class={`flex min-w-0 items-center border-r border-border/70 px-3 ${value === undefined ? 'text-muted-foreground/70' : 'text-foreground'}`}
-                      role="cell"
-                      title={value === undefined ? 'Not present' : formatted}
-                      aria-label={value === undefined ? `${column.path}: not present` : undefined}
-                    >
-                      <span class={rowLines === 2 ? 'line-clamp-2 whitespace-pre-wrap leading-4 [overflow-wrap:anywhere]' : 'truncate leading-4'}>{formatted}</span>
-                    </span>
-                  {/each}
-                {:else}
-                  {#each columns as _, index (index)}
-                    <span class="flex min-w-0 items-center border-r border-border/70 px-3" role="cell" aria-hidden="true">
-                      <span class="mr-5 h-2.5 w-full animate-pulse rounded-sm bg-placeholder"></span>
-                    </span>
-                  {/each}
-                {/if}
-              </div>
+            <Button.Root variant="inline" class="resize-handle" data-active={resize?.index === index || undefined}
+              aria-label={`Resize ${column.path} column`}
+              onpointerdown={event => startResize(event, index)}
+              onpointermove={moveResize} onpointerup={endResize}
+              onpointercancel={endResize} onlostpointercapture={endResize}
+              onkeydown={event => resizeWithKeyboard(event, index)} />
+          </Table.HeaderCell>
+        {/each}
+      </Table.Row>
+    </Table.Header>
+    <Table.Body bind:ref={scrollElement} class="table-viewport" data-layout="grow"
+      role="rowgroup" aria-label="Scrollable log records" tabindex={activeMounted ? -1 : 0}
+      onscroll={handleScroll} onwheel={event => { if (event.deltaY > 0) resumeFromScroll(); }}
+      style={`--virtual-height: ${$virtualizer.getTotalSize()}px`}>
+      {#if !viewer.displayed || total === 0n}
+        <Table.Row>
+          <Table.Cell colspan={columns.length}>
+            <div class="empty" style:width={`${viewportWidth}px`} style:min-height={`${viewportHeight}px`} role="status">
+              {#if viewer.displayed}
+                No log records.
+              {:else if viewer.pending}
+                Preparing logs{viewer.pending.progress === undefined ? '…' : `… ${Math.round(viewer.pending.progress * 100)}%`}
+              {:else}
+                Connecting…
+              {/if}
+            </div>
+          </Table.Cell>
+        </Table.Row>
+      {:else}
+        {#each $virtualizer.getVirtualItems() as item (item.key)}
+          {@const logicalIndex = segmentBase + BigInt(item.index)}
+          {@const row = rowsByOffset.get(logicalIndex.toString())}
+          {@const isSelected = logicalIndex === activeRow?.offset}
+          <Table.Row role="row" aria-busy={row === undefined} aria-current={isSelected ? 'true' : undefined}
+            style={`height: ${item.size}px; transform: translateY(${item.start}px);`}
+            data-offset={String(logicalIndex)} aria-keyshortcuts={keyboard.aria('Shift+Enter')}
+            tabindex={isSelected ? 0 : -1}
+            onmousedown={event => preventShiftSelection(event, row)}
+            onclick={event => handleRowClick(event, row, logicalIndex)}>
+            {#each columns as column, index (`${index}:${column.path}`)}
+              {#if row}
+                {@const value = resolveRowColumnValue(row, column.path)}
+                {@const formatted = formatColumnValue(value, column.dateFormat)}
+                <Table.Cell role="cell" data-layout="row" title={value === undefined ? 'Not present' : formatted}
+                  aria-label={value === undefined ? `${column.path}: not present` : undefined}>
+                  <span class={rowLines === 2 ? 'wrapped' : 'truncate'}>{formatted}</span>
+                </Table.Cell>
+              {:else}
+                <Table.Cell role="cell" data-layout="row" aria-hidden="true"><Skeleton.Bar width="90%" /></Table.Cell>
+              {/if}
             {/each}
-          </div>
-        {/if}
-      </div>
-    </div>
-  </div>
+          </Table.Row>
+        {/each}
+      {/if}
+    </Table.Body>
+  </Table.Root>
 </section>
 
 <style>
-  .table-viewport {
+  /* Share column tracks across the translated header and the virtual body. */
+  .fill :global(.logs) {
+    --s-tabular--padding-block: 0;
+    font-family: var(--font-family-mono);
+  }
+  .fill :global(.log-header) { flex: none; overflow: clip; }
+  .fill :global(tr) {
+    display: grid;
+    width: var(--table-width);
+    grid-template-columns: var(--table-columns);
+  }
+  .fill :global(th), .fill :global(td) {
+    min-width: 0;
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+    border-right: var(--size-border) solid var(--color-border-divider);
+  }
+  .fill :global(th) { position: relative; height: calc(var(--size-row-min) + 2 * var(--space-unit)); }
+  .fill :global(.date-format) { width: min(50%, 7rem); font-family: var(--font-family-ui); }
+  .fill :global(.table-viewport) {
+    display: block;
+    position: relative;
     overflow: scroll;
     scrollbar-gutter: stable;
     overflow-anchor: none;
   }
-
-  .resize-handle {
+  /* Reserve the full scroll extent without mounting off-screen records. */
+  .fill :global(.table-viewport)::before {
+    content: '';
+    display: block;
+    width: var(--table-width);
+    height: var(--virtual-height);
+  }
+  .fill :global(tbody tr) { position: absolute; inset: 0 auto auto 0; }
+  .fill :global(td[colspan]) { grid-column: 1 / -1; padding: 0; }
+  .fill :global(tbody tr:hover) { background: var(--color-background-neutral-hover); }
+  .fill :global(tr[aria-current]) { background: var(--color-background-selected); }
+  .fill :global(tr:focus-visible) { outline: var(--size-border) solid var(--color-outline-focus); outline-offset: -1px; }
+  .fill :global(td[aria-label]) { color: var(--color-text-secondary); }
+  .wrapped {
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: pre-wrap;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .empty { position: sticky; left: 0; }
+  .fill :global(.resize-handle) {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 6px;
+    inset: 0 0 0 auto;
+    inline-size: 6px;
+    block-size: 100%;
     cursor: col-resize;
     touch-action: none;
   }
-
-  .resize-handle:hover,
-  .resize-handle:focus-visible,
-  .resize-handle.active {
-    background: var(--color-ring);
-    outline: none;
-  }
-
-  .resizing,
-  .resizing :global(*) {
-    cursor: col-resize !important;
-    user-select: none;
-  }
+  .fill :global(.resize-handle:is(:hover, :focus-visible, [data-active])) { background: var(--color-outline-focus); }
+  .resizing, .resizing :global(*) { cursor: col-resize !important; user-select: none; }
 </style>

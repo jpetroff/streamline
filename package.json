@@ -15,7 +15,6 @@
     "web"
   ],
   "trustedDependencies": [
-    "@tailwindcss/oxide",
     "esbuild"
   ]
 }

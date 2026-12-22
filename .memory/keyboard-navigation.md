@@ -134,14 +134,14 @@ its own scoped `Mod+Enter`. Escape is left to the overlay library; otherwise
 popovers register async closing that awaits `tick()` before a focus command runs.
 
 `ConfigurationSettings.svelte` registers a modal overlay and `configurations.save`
-with scoped `Mod+Enter`. Bits UI traps focus and restores the toolbar trigger.
+with scoped `Mod+Enter`. Spark UI traps focus and restores the toolbar trigger.
 Escape/outside dismissal prevents closing while busy or while a dirty draft awaits
 save/discard. See [saved configurations](saved-configurations.md#validation-and-interaction).
 
 ## Tab navigation
 
-`SourceTabs.svelte` handles keydown on tab buttons locally; these keys are not
-registered global commands and do not change text-editor navigation.
+Spark Tabs handles arrow keys, Home and End within the tab strip.
+`SourceTabs.svelte` handles Delete and restores focus after closing a tab.
 
 | Key/action | Behavior |
 | --- | --- |

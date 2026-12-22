@@ -1,0 +1,54 @@
+/*
+ * Select: a trigger button with a listbox popup.
+ * The trigger and every option are data-combo blocks (combo.css). The trigger has the field
+ * surface look of the fields around it, with their padding and end icon column; rows, focus
+ * and the popup also come from patterns.css. This file keeps what is Select's own.
+ * Tuning: --s-select--max-block-size  popup height cap, about eight rows
+ */
+@layer spark.components {
+  :where([data-scope='select'][data-part='root']) {
+    display: grid;
+    gap: var(--space-field-gap);
+    /* Rows keep their height when a parent stretches the root, such as a form grid
+       row beside a taller field; the label stays next to its control. */
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  /* Same weight as Field.Label, so stacked form labels match. */
+  :where([data-scope='select'][data-part='label']) {
+    font-weight: var(--font-weight-label);
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='select'][data-part='trigger']) {
+    inline-size: 100%;
+
+    &:not(:where(:disabled, [data-disabled])) {
+      cursor: pointer;
+    }
+  }
+
+  /* Open, focus has moved to the popup: the trigger keeps the field's focused look. */
+  :where([data-scope='select'][data-part='trigger'][data-state='open']):not(
+    :where(:disabled, [data-disabled], [data-readonly])
+  ) {
+    background-color: var(--color-background-field-hover);
+    border-color: var(--color-border-control-hover);
+  }
+
+  :where([data-scope='select'][data-part='value-text']):where([data-placeholder-shown]) {
+    color: var(--color-text-placeholder);
+  }
+
+  :where([data-scope='select'][data-part='content']) {
+    min-inline-size: min(var(--reference-width, 12rem), var(--available-width, 100vw));
+    max-block-size: min(
+      var(--available-height, 100dvh),
+      var(
+        --s-select--max-block-size,
+        calc(16rem + 2 * (var(--space-list-inset) + var(--size-border)))
+      )
+    );
+  }
+}

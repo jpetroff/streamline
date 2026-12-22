@@ -14,7 +14,7 @@
 | `internal/parse` | Streaming framing, terminal sanitization, stream classification, and journald/JSON/logfmt/syslog/HTTP access/text normalization |
 | `internal/webassets` | Embedded frontend in release builds; development build excludes assets |
 | `web` | Svelte 5 tab/viewer controllers, HTTP/SSE client, 32 MB page cache, dark application shell, and segmented virtual log table |
-| UI foundations | Spark UI for Svelte with the Modern theme, Bits UI, dark application palette, class utility, and Lucide icons |
+| UI foundations | Spark UI for Svelte with the default dark theme, compact density and Tabler icons |
 | Installed for later | ECharts |
 
 The server uses Go's standard library and builds with CGo disabled.

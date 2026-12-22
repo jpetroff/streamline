@@ -1,0 +1,43 @@
+/*
+ * Listbox: an inline list of selectable rows in a field box. Options are data-combo blocks
+ * (combo.css); row states and focus come from patterns.css. Ark sets its own data-layout
+ * (list, grid) on these parts, which layout.css leaves alone.
+ */
+@layer spark.components {
+  :where([data-scope='listbox'][data-part='root']) {
+    display: grid;
+    gap: var(--space-field-gap);
+    align-content: start; /* a stretched root keeps the label next to its list */
+    min-inline-size: 0;
+  }
+
+  :where([data-scope='listbox'][data-part='label']) {
+    font-weight: var(--font-weight-label);
+  }
+
+  /* Rows keep their icons in the column of a field's icon, as in an overlay list. */
+  :where([data-scope='listbox'][data-part='content']) {
+    display: grid;
+    gap: var(--space-list-inset);
+    max-block-size: 16rem;
+    overflow: auto;
+    padding: var(--space-list-inset);
+    border: var(--size-border) solid var(--color-border-control);
+    border-radius: var(--radius-control);
+    background-color: var(--color-background-field);
+    --s-combo--padding-inline: max(
+      0px,
+      calc(var(--space-row-inline) - var(--space-list-inset) - var(--size-border))
+    );
+  }
+
+  :where([data-density='sm'], [data-layout~='sm'], [data-combo~='sm'])
+    :where([data-scope='listbox'][data-part='content']) {
+    padding: var(--space-list-inset) 0;
+    --s-combo--padding-inline: max(0px, calc(var(--space-row-inline) - var(--size-border)));
+  }
+
+  :where([data-scope='listbox'][data-part='content'][data-orientation='horizontal']) {
+    grid-auto-flow: column;
+  }
+}

@@ -1,7 +1,12 @@
 <script lang="ts">
+  import { Button } from '$lib/components/ui/button';
+  import { Dialog } from '$lib/components/ui/dialog';
+  import { Field } from '$lib/components/ui/field';
+  import { Fieldset } from '$lib/components/ui/fieldset';
+  import { Input, NativeSelect, Textarea } from '$lib/components/ui/input';
+  import { Portal } from '$lib/components/ui/portal';
   import { registerCommand, registerOverlay } from '$lib/keyboard-context';
   import { untrack, tick, type Snippet } from 'svelte';
-  import { Dialog } from 'bits-ui';
   import { cloneFilters, FILTER_OPERATORS, filtersEqual, isNumericOperator, isRegexOperator, parseFilterJSON, validateFilters, visibleFilterErrors, type FilterRejection } from '$lib/filters';
   import type { APIErrorBody, FilterError, FilterSpec } from '$lib/transport/types';
 
@@ -24,12 +29,10 @@
   const errors = $derived([...validateFilters(draft), ...visibleFilterErrors(draft, rejection)]);
   const valid = $derived(errors.length === 0);
   const canApply = $derived(valid && !disabled && !requesting && !filtersEqual(draft, applied));
-  const button = 'rounded border px-2 py-1.5 text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40';
-  const input = 'w-full min-w-0 rounded border border-input bg-background px-2 py-1.5 text-xs outline-none focus:ring-2 focus:ring-ring';
 
   let scope: HTMLElement;
   let importScope = $state<HTMLElement | null>(null);
-  let addButton: HTMLButtonElement;
+  let addButton = $state<HTMLButtonElement | null>(null);
   const keyboard = registerCommand({ id: 'filters.add', label: 'Add filter', bindings: ['Mod+Alt+F'], allowInInput: true, changesFocus: true,
     when: () => !disabled, handler: async () => { await keyboard.execute('columns.show'); await addRow(); } });
   registerCommand({ id: 'filters.apply', label: 'Apply filters', bindings: ['Mod+Enter'], scope: () => scope, allowInInput: true, handler: apply });
@@ -100,54 +103,77 @@
   }
 </script>
 
-<section bind:this={scope} class="border-t pt-3" aria-label="Filters">
-  <div class="flex items-center gap-2"><h2 class="text-sm font-semibold">Filters</h2>{@render helper()}</div>
-  <p class="mt-1 text-xs leading-5 text-muted-foreground">All conditions must match, in order. Paths use original JSON fields. Text ignores case.</p>
-  {#if rows.length === 0}<p class="my-3 text-xs text-muted-foreground">No filters. Add a condition or import JSON.</p>{/if}
-  <div class="mt-3 space-y-3">
-    {#each rows as row, index (row.id)}
-      {@const rowErrors = errors.filter(error => error.index === index + 1)}
-      <fieldset class="min-w-0 space-y-2 rounded-md border p-2" aria-describedby={`filter-errors-${row.id}`}>
-        <legend class="px-1 text-xs text-muted-foreground">Filter {index + 1}</legend>
-        <div class="flex gap-2">
-          <label class="min-w-0 flex-1"><span class="sr-only">Field for filter {index + 1}</span><input data-filter-id={row.id} class={input} bind:value={row.field} oninput={clearFeedback} placeholder="request.host" spellcheck={false} aria-invalid={rowErrors.some(error => error.property === 'field')} /></label>
-        </div>
-        <label class="block"><span class="sr-only">Operator for filter {index + 1}</span><select class={input} bind:value={row.op} onchange={clearFeedback}>{#each FILTER_OPERATORS as operator}<option value={operator.value}>{operator.label}</option>{/each}</select></label>
-        <label class="block"><span class="sr-only">Value for filter {index + 1}</span>
-          {#if isNumericOperator(row.op)}
-            <input class={input} type="text" inputmode="decimal" bind:value={row.value} oninput={clearFeedback} placeholder="100" aria-invalid={rowErrors.some(error => error.property === 'value')} />
-          {:else}
-            <textarea class={`${input} min-h-14 resize-y font-mono`} rows="2" bind:value={row.value} oninput={clearFeedback} placeholder={isRegexOperator(row.op) ? '^error|timeout$' : 'Text value'} spellcheck={false} aria-invalid={rowErrors.some(error => error.property === 'value')}></textarea>
-          {/if}
-        </label>
-        <button type="button" class={button} onclick={() => removeRow(row.id)} aria-label={`Remove filter ${index + 1}`}>×</button>
-        <div id={`filter-errors-${row.id}`} class="text-xs text-destructive" aria-live="polite">{#each rowErrors as error}<p>{error.message}</p>{/each}</div>
-      </fieldset>
-    {/each}
-  </div>
-  <div class="mt-3 flex flex-wrap gap-2">
-    <button type="button" class={button} disabled={rows.length === 0} onclick={() => { rows = []; rejection = undefined; clearFeedback(); }}>Clear all</button>
-    <Dialog.Root bind:open={importOpen} onOpenChange={open => { if (open) { importText = ''; importErrors = []; } }}>
-      <Dialog.Trigger class={button}>Import JSON</Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay class="fixed inset-0 z-50 bg-black/60" />
-        <Dialog.Content bind:ref={importScope} class="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-auto rounded-lg border bg-popover p-4 text-popover-foreground shadow-xl">
-          <Dialog.Title class="text-sm font-semibold">Import filters</Dialog.Title>
-          <Dialog.Description class="text-xs leading-5 text-muted-foreground">Paste an array of field, op, and value objects. Import replaces your draft; Apply updates the results.</Dialog.Description>
-          <label for="filter-json" class="text-xs">Filter JSON</label>
-          <textarea id="filter-json" class={`${input} min-h-56 resize-y font-mono leading-5`} bind:value={importText} oninput={() => { importErrors = []; }} spellcheck={false} aria-invalid={importErrors.length > 0} aria-describedby="filter-import-errors" placeholder={'[\n  { "field": "level", "op": "eq", "value": "error" }\n]'}></textarea>
-          <div id="filter-import-errors" class="text-xs text-destructive" role="alert">{#each importErrors as error}<p>{error.index ? `Filter ${error.index}${error.property ? ` (${error.property})` : ''}: ` : ''}{error.message}</p>{/each}</div>
-          <div class="flex justify-end gap-2"><Dialog.Close class={button}>Cancel</Dialog.Close><button type="button" class={button} onclick={importFilters}>Import</button></div>
-        </Dialog.Content>
-      </Dialog.Portal>
+<section bind:this={scope} data-layout="column" class="filters" aria-label="Filters">
+  <div data-layout="row"><h2>Filters</h2>{@render helper()}</div>
+  <p class="muted">All conditions must match, in order. Paths use original JSON fields. Text ignores case.</p>
+  {#if rows.length === 0}<p class="muted">No filters. Add a condition or import JSON.</p>{/if}
+  {#each rows as row, index (row.id)}
+    {@const rowErrors = errors.filter(error => error.index === index + 1)}
+    <Fieldset parts={{ root: { 'aria-describedby': `filter-errors-${row.id}`, invalid: !!rowErrors.length } }}>
+      {#snippet legend()}Filter {index + 1}{/snippet}
+      <Input data-filter-id={row.id} aria-label={`Field for filter ${index + 1}`} bind:value={row.field} oninput={clearFeedback}
+        placeholder="request.host" spellcheck={false} aria-invalid={rowErrors.some(error => error.property === 'field')} />
+      <NativeSelect aria-label={`Operator for filter ${index + 1}`} bind:value={row.op} onchange={clearFeedback}>
+        {#each FILTER_OPERATORS as operator}<option value={operator.value}>{operator.label}</option>{/each}
+      </NativeSelect>
+      {#if isNumericOperator(row.op)}
+        <Input aria-label={`Value for filter ${index + 1}`} type="text" inputmode="decimal" bind:value={row.value}
+          oninput={clearFeedback} placeholder="100" aria-invalid={rowErrors.some(error => error.property === 'value')} />
+      {:else}
+        <Textarea aria-label={`Value for filter ${index + 1}`} rows={2} bind:value={row.value} oninput={clearFeedback}
+          placeholder={isRegexOperator(row.op) ? '^error|timeout$' : 'Text value'} spellcheck={false}
+          aria-invalid={rowErrors.some(error => error.property === 'value')} />
+      {/if}
+      <div id={`filter-errors-${row.id}`} class="error" aria-live="polite">{#each rowErrors as error}<p>{error.message}</p>{/each}</div>
+      <Button variant="ghost" onclick={() => removeRow(row.id)} aria-label={`Remove filter ${index + 1}`}>Remove</Button>
+    </Fieldset>
+  {/each}
+  <div data-layout="row wrap">
+    <Button variant="ghost" disabled={rows.length === 0} onclick={() => { rows = []; rejection = undefined; clearFeedback(); }}>Clear all</Button>
+    <Dialog.Root bind:open={importOpen} lazyMount unmountOnExit onOpenChange={({ open }) => { if (open) { importText = ''; importErrors = []; } }}>
+      <Dialog.Trigger>
+        {#snippet asChild(props)}<Button {...props()} variant="outline">Import JSON</Button>{/snippet}
+      </Dialog.Trigger>
+      <Portal>
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content bind:ref={importScope} class="filter-import">
+            <header data-layout="modal-header row"><Dialog.Title>Import filters</Dialog.Title></header>
+            <div data-layout="modal-content column">
+              <Dialog.Description>Paste an array of field, op, and value objects. Import replaces your draft. Apply updates the results.</Dialog.Description>
+              <Field parts={{ root: { invalid: importErrors.length > 0 } }}>
+                {#snippet label()}Filter JSON{/snippet}
+                <Textarea rows={12} bind:value={importText} oninput={() => { importErrors = []; }} spellcheck={false}
+                  placeholder={'[\n  { "field": "level", "op": "eq", "value": "error" }\n]'} />
+                {#snippet errorText()}
+                  {#each importErrors as error}<span role="alert">{error.index ? `Filter ${error.index}${error.property ? ` (${error.property})` : ''}: ` : ''}{error.message}</span>{/each}
+                {/snippet}
+              </Field>
+            </div>
+            <footer data-layout="modal-footer row">
+              <Dialog.CloseTrigger>
+                {#snippet asChild(props)}<Button {...props()} variant="outline" data-layout="push">Cancel</Button>{/snippet}
+              </Dialog.CloseTrigger>
+              <Button onclick={importFilters}>Import</Button>
+            </footer>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Portal>
     </Dialog.Root>
-    <button type="button" class={button} disabled={!valid} onclick={() => void copyJSON()}>Copy JSON</button>
+    <Button variant="outline" disabled={!valid} onclick={() => void copyJSON()}>Copy JSON</Button>
   </div>
-  <div class="mt-3 flex items-center justify-between gap-2">
-    <p class="text-xs text-muted-foreground" role="status">{disabled ? 'Filters apply to structured log entries.' : filtersEqual(draft, applied) ? `${applied.length} active` : 'Unapplied changes'}</p>
-    <button type="button" class="rounded bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40" aria-keyshortcuts={keyboard.aria('Mod+Enter')} title={keyboard.label('Mod+Enter')} disabled={!canApply} onclick={() => void apply()}>{requesting || pending ? 'Applying…' : 'Apply'}</button>
+  <p class="muted" role="status">{copyStatus}</p>
+  <div data-layout="row between">
+    <p class="muted" role="status">{disabled ? 'Filters apply to structured log entries.' : filtersEqual(draft, applied) ? `${applied.length} active` : 'Unapplied changes'}</p>
+    <Button aria-keyshortcuts={keyboard.aria('Mod+Enter')} title={keyboard.label('Mod+Enter')} disabled={!canApply} onclick={() => void apply()}>{requesting || pending ? 'Applying…' : 'Apply'}</Button>
   </div>
-  <p class="mt-1 text-xs text-muted-foreground" role="status">{copyStatus}</p>
-  <button bind:this={addButton} type="button" class={`${button} mt-3`} disabled={disabled} onclick={() => void addRow()}
-    aria-keyshortcuts={keyboard.aria('Mod+Alt+F')} title={keyboard.label('Mod+Alt+F')}>Add filter</button>
+  <div data-layout="row">
+    <Button.Root variant="outline" bind:ref={addButton} disabled={disabled} onclick={() => void addRow()}
+      aria-keyshortcuts={keyboard.aria('Mod+Alt+F')} title={keyboard.label('Mod+Alt+F')}>Add filter</Button.Root>
+  </div>
 </section>
+
+<style>
+  .filters { border-top: var(--size-border) solid var(--color-border-divider); padding-top: var(--space-layout-major); }
+  :global(.filter-import) { inline-size: min(36rem, 100%); }
+</style>

@@ -1,0 +1,60 @@
+@layer spark.base {
+  :where([data-structured-list='root']) {
+    container: spark-structured-list / inline-size;
+    min-inline-size: 0;
+  }
+
+  /* Share actual track sizes across the header and every row, including auto tracks. */
+  :where([data-structured-list='layout']) {
+    display: grid;
+    grid-template-columns: var(--s-structured-list--columns);
+  }
+
+  :where(
+    [data-structured-list='header'],
+    [data-structured-list='body'],
+    [data-structured-list='row']
+  ) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  :where([data-structured-list='cell']) {
+    grid-column: var(--s-structured-list--position);
+  }
+
+  :where([data-structured-list='cell'], [data-structured-list='header-cell']) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @container spark-structured-list (width < 40rem) {
+    :where([data-structured-list='layout']) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :where([data-structured-list='header']) {
+      display: none;
+    }
+
+    :where([data-structured-list='cell']) {
+      grid-column: 1;
+    }
+  }
+}
+
+/* Another installed component can load the base visually-hidden helper again after this file. */
+@layer spark.components {
+  @container spark-structured-list (width < 40rem) {
+    :where([data-structured-list='label']:not([data-hide-stacked])) {
+      display: block;
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+}

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Button } from '$lib/components/ui/button';
+  import { Textarea } from '$lib/components/ui/input';
   import FilterEditor from './FilterEditor.svelte';
   import SampleLogPopover from './SampleLogPopover.svelte';
   import { registerCommand } from '$lib/keyboard-context';
@@ -22,9 +24,9 @@
   } = $props();
 
   let columnScope: HTMLDivElement;
-  let textarea: HTMLTextAreaElement;
+  let textarea = $state<HTMLTextAreaElement | null>(null);
   const keyboard = registerCommand({ id: 'columns.focus', label: 'Focus columns', bindings: ['Mod+B'], allowInInput: true, changesFocus: true,
-    handler: async () => { await keyboard.execute('columns.show'); await tick(); textarea.focus(); textarea.scrollIntoView({ block: 'nearest' }); } });
+    handler: async () => { await keyboard.execute('columns.show'); await tick(); textarea?.focus(); textarea?.scrollIntoView({ block: 'nearest' }); } });
   registerCommand({ id: 'columns.apply', label: 'Apply columns', bindings: ['Mod+Enter'], scope: () => columnScope, allowInInput: true, handler: applyColumns });
 
   let draft = $state(untrack(() => appliedColumns.join('\n')));
@@ -62,53 +64,29 @@
   }
 </script>
 
-<section class="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3 text-sidebar-foreground" aria-label="Column configuration">
-  <div bind:this={columnScope} class="shrink-0">
-    <div class="flex items-center gap-2"><h2 class="text-sm font-semibold">Columns</h2><SampleLogPopover fields={sampleFields} {viewer} context="columns" /></div>
-    <p id="columns-help" class="mt-1 text-xs leading-5 text-muted-foreground">
-      Enter one field per line. <code>timestamp</code>, <code>severity</code>, and <code>message</code> use normalized values;
-      dot notation selects nested JSON fields such as <code>request.host</code>.
+<section data-layout="outer column" class="fill scroll" aria-label="Column configuration">
+  <div bind:this={columnScope} data-layout="column">
+    <div data-layout="row"><h2>Columns</h2><SampleLogPopover fields={sampleFields} {viewer} context="columns" /></div>
+    <p id="columns-help" class="muted">
+      Enter one field per line. <code>timestamp</code>, <code>severity</code>, and <code>message</code> use normalized values.
+      Dot notation selects nested JSON fields such as <code>request.host</code>.
     </p>
-
-    <div class="mt-3 flex h-40 overflow-hidden rounded-md border border-input bg-background font-mono text-xs leading-5 focus-within:ring-2 focus-within:ring-ring">
-      <div
-        bind:this={gutterElement}
-        class="w-9 shrink-0 overflow-hidden border-r bg-muted/40 py-2 text-right text-muted-foreground select-none"
-        aria-hidden="true"
-      >
-        {#each Array(lineCount) as _, index}
-          <div class="pr-2">{index + 1}</div>
-        {/each}
-      </div>
-      <label for="column-paths" class="sr-only">Column paths</label>
-      <textarea
-        id="column-paths"
-        bind:this={textarea}
-        aria-keyshortcuts={keyboard.aria('Mod+B')}
-        title={`Column paths (${keyboard.label('Mod+B')})`}
-        bind:value={draft}
-        onscroll={syncLineNumbers}
-        wrap="off"
-        spellcheck={false}
-        aria-describedby="columns-help columns-validation"
-        class="min-w-0 flex-1 resize-none overflow-auto bg-transparent px-2 py-2 text-foreground outline-none"
-      ></textarea>
-    </div>
-
-    <div class="mt-2 flex min-h-8 items-center justify-between gap-2">
-      <p id="columns-validation" class="text-xs text-destructive" aria-live="polite">
+    <Textarea id="column-paths" aria-label="Column paths" bind:ref={textarea} bind:value={draft}
+      aria-keyshortcuts={keyboard.aria('Mod+B')} title={`Column paths (${keyboard.label('Mod+B')})`}
+      onscroll={syncLineNumbers} wrap="off" spellcheck={false} rows={8}
+      aria-describedby="columns-help columns-validation" parts={{ startSlot: { class: 'line-numbers' } }}>
+      {#snippet startSlot()}
+        <div bind:this={gutterElement} class="gutter" aria-hidden="true">
+          {#each Array(lineCount) as _, index}<div>{index + 1}</div>{/each}
+        </div>
+      {/snippet}
+    </Textarea>
+    <div data-layout="row between">
+      <p id="columns-validation" class="error" aria-live="polite">
         {draftColumns.length === 0 ? 'Enter at least one column.' : ''}
       </p>
-      <button
-        type="button"
-        onclick={applyColumns}
-        aria-keyshortcuts={keyboard.aria('Mod+Enter')}
-        title={keyboard.label('Mod+Enter')}
-        disabled={!canApply}
-        class="h-8 shrink-0 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        Apply
-      </button>
+      <Button onclick={applyColumns} aria-keyshortcuts={keyboard.aria('Mod+Enter')}
+        title={keyboard.label('Mod+Enter')} disabled={!canApply}>Apply</Button>
     </div>
   </div>
 

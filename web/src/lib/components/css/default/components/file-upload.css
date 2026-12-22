@@ -1,0 +1,77 @@
+/*
+ * FileUpload: a dashed drop zone and a list of accepted files.
+ * Parts: Root, Label, Dropzone, Trigger, ItemGroup, Item, ItemName, ItemSizeText, ItemDeleteTrigger
+ * The trigger has no look of its own: it is the element you pass (such as Button), or plain text.
+ * Font and focus ring come from patterns.css.
+ */
+@layer spark.components {
+  :where([data-scope='file-upload'][data-part='root']) {
+    display: grid;
+    gap: var(--space-field-gap);
+    /* Rows keep their height when a parent stretches the root, such as a form grid
+       row beside a taller field; the label stays next to its control. */
+    align-content: start;
+    min-inline-size: 0;
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='file-upload'][data-part='label']) {
+    font-weight: var(--font-weight-label);
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='file-upload'][data-part='dropzone']) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-content-gap);
+    min-block-size: calc(3 * var(--size-row-min));
+    padding: var(--space-panel-inset);
+    border: var(--size-border) dashed var(--color-border-control);
+    border-radius: var(--radius-overlay);
+    background-color: var(--color-background-field);
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  :where([data-scope='file-upload'][data-part='dropzone']):where([data-dragging]) {
+    background-color: var(--color-background-selected);
+    border-color: var(--color-border-selected);
+    color: var(--color-text-primary);
+  }
+
+  :where([data-scope='file-upload'][data-part='dropzone']):where([data-disabled]) {
+    color: var(--color-text-disabled);
+    border-color: var(--color-border-disabled);
+    cursor: not-allowed;
+  }
+
+  :where([data-scope='file-upload'][data-part='item-group']) {
+    display: grid;
+    gap: var(--space-list-inset);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :where([data-scope='file-upload'][data-part='item-group']):where(:empty) {
+    display: none;
+  }
+
+  /*
+   * A data-combo block: file icon, then name and size, then ItemDeleteTrigger, a Button
+   * variant="inline" with a backdrop (button.css). The end padding keeps the plate one unit
+   * clear of the row's border.
+   */
+  :where([data-scope='file-upload'][data-part='item']) {
+    padding-inline-end: calc(2 * var(--space-unit));
+    border-color: var(--color-border-divider);
+    border-radius: var(--radius-control);
+    background-color: var(--color-background-neutral);
+  }
+
+  :where([data-scope='file-upload'][data-part='item-size-text']) {
+    font-variant-numeric: tabular-nums;
+  }
+}

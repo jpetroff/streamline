@@ -1,43 +1,33 @@
 <script lang="ts">
+  import { Button } from '$lib/components/ui/button';
+  import { Tabs } from '$lib/components/ui/tabs';
   import { onMount, tick } from 'svelte';
-  import { Plus, X } from '@lucide/svelte';
+  import Plus from '@tabler/icons-svelte-runes/icons/plus';
+  import X from '@tabler/icons-svelte-runes/icons/x';
   import { tabTitle, type SourceTab } from '$lib/tabs';
 
-  let { tabs, selected, onSelect, onOpen, onClose }: {
+  let { tabs, selected, onOpen, onClose }: {
     tabs: SourceTab[]; selected: string;
-    onSelect: (id: string) => void; onOpen: () => void; onClose: (id: string) => Promise<void>;
+    onOpen: () => void; onClose: (id: string) => Promise<void>;
   } = $props();
-  let strip: HTMLDivElement;
+  let strip = $state<HTMLDivElement | null>(null);
   function revealSelected() {
     strip?.querySelector('[aria-selected="true"]')?.parentElement?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   onMount(() => {
     const resize = new ResizeObserver(revealSelected);
-    resize.observe(strip);
+    if (strip) resize.observe(strip);
     return () => resize.disconnect();
   });
   async function focusSelected() {
     await tick();
-    const button = strip.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]');
+    const button = strip?.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]');
     button?.focus(); revealSelected();
   }
   async function close(id: string) {
-    const restoreFocus = strip.contains(document.activeElement);
+    const restoreFocus = strip?.contains(document.activeElement);
     await onClose(id);
-    if (restoreFocus && (!document.activeElement || document.activeElement === document.body || strip.contains(document.activeElement))) await focusSelected();
-  }
-  function navigate(event: KeyboardEvent, id: string) {
-    const index = tabs.findIndex(tab => tab.id === id);
-    let next: number;
-    switch (event.key) {
-      case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
-      case 'ArrowRight': next = (index + 1) % tabs.length; break;
-      case 'Home': next = 0; break;
-      case 'End': next = tabs.length - 1; break;
-      case 'Delete': event.preventDefault(); void close(id); return;
-      default: return;
-    }
-    event.preventDefault(); onSelect(tabs[next].id); void focusSelected();
+    if (restoreFocus && (!document.activeElement || document.activeElement === document.body || strip?.contains(document.activeElement))) await focusSelected();
   }
   $effect(() => {
     selected;
@@ -45,26 +35,38 @@
   });
 </script>
 
-<div class="flex min-w-0 flex-1 items-end gap-1">
-  <div bind:this={strip} role="tablist" aria-label="Log sources" class="flex min-w-0 items-end overflow-x-auto overflow-y-hidden pt-1">
+<div data-layout="row grow">
+  <Tabs.List bind:ref={strip} aria-label="Log sources" class="source-strip">
     {#each tabs as tab (tab.id)}
-      <div role="presentation" class="group relative -mb-px flex max-w-64 shrink-0 items-center rounded-t-md border border-b-0 {selected === tab.id ? 'z-10 border-border bg-background text-foreground' : 'border-transparent bg-shell text-muted-foreground hover:bg-accent/50'}">
-        <button type="button" role="tab" id={`source-tab-${tab.id}`} aria-controls={`source-panel-${tab.id}`}
-          aria-selected={selected === tab.id} tabindex={selected === tab.id ? 0 : -1} title={tabTitle(tab)}
-          onclick={() => onSelect(tab.id)} onkeydown={event => navigate(event, tab.id)}
-          class="flex h-10 min-w-0 items-center gap-2 rounded-t-md px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-          {#if tab.id !== 'stdin'}<span aria-hidden="true" title={tab.pending ?? tab.info?.state ?? 'Not started'} class="size-1.5 shrink-0 rounded-full {tab.error || tab.info?.state === 'failed' ? 'bg-destructive' : tab.pending || ['starting', 'running', 'stopping'].includes(tab.info?.state ?? '') ? 'bg-primary' : 'bg-muted-foreground/50'}"></span>{/if}
-          <span class="truncate font-mono">{tabTitle(tab)}</span>
-        </button>
+      <div role="presentation" data-layout="row" class="source-tab">
+        <Tabs.Trigger value={tab.id} data-combo="block" title={tabTitle(tab)}
+          onkeydown={event => { if (event.key === 'Delete') { event.preventDefault(); void close(tab.id); } }}>
+          {#if tab.id !== 'stdin'}
+            <span aria-hidden="true" title={tab.pending ?? tab.info?.state ?? 'Not started'} class="state"
+              class:failed={tab.error || tab.info?.state === 'failed'}
+              class:running={tab.pending || ['starting', 'running', 'stopping'].includes(tab.info?.state ?? '')}></span>
+          {/if}
+          <code class="truncate">{tabTitle(tab)}</code>
+        </Tabs.Trigger>
         {#if tab.id !== 'stdin'}
-          <button type="button" aria-label={`Close ${tabTitle(tab)}`} title="Close tab and discard output" disabled={!!tab.pending}
-            onclick={() => void close(tab.id)} class="mr-1 flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40">
-            <X size={13} />
-          </button>
+          <Button variant="inline" backdrop aria-label={`Close ${tabTitle(tab)}`} title="Close tab and discard output"
+            disabled={!!tab.pending} onclick={() => void close(tab.id)}>
+            {#snippet icon()}<X />{/snippet}
+          </Button>
         {/if}
       </div>
     {/each}
-  </div>
-  <button type="button" aria-label="New command tab" title="New command tab" onclick={onOpen}
-    class="mb-1 flex size-8 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Plus size={17} /></button>
+  </Tabs.List>
+  <Button variant="ghost" aria-label="New command tab" title="New command tab" onclick={onOpen}>
+    {#snippet icon()}<Plus />{/snippet}
+  </Button>
 </div>
+
+<style>
+  :global(.source-strip) { min-width: 0; overflow-x: auto; overflow-y: hidden; }
+  .source-tab { flex: none; max-width: 16rem; padding-inline-end: var(--space-row-inline); }
+  .source-tab :global([role="tab"]) { min-width: 0; }
+  .state { width: var(--space-content-gap); aspect-ratio: 1; background: var(--color-icon-muted); border-radius: var(--radius-pill); }
+  .running { background: var(--color-icon-success); }
+  .failed { background: var(--color-icon-danger); }
+</style>

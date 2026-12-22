@@ -1,0 +1,13 @@
+/* Preserve native table layout even when the columns exceed the available width. */
+@layer spark.base {
+  :where([data-table='container']) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  :where([data-table='root']) {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+}
