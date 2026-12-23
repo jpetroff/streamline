@@ -51,4 +51,14 @@
       )
     );
   }
+
+  /* Borderless input */
+  :where([data-scope='select'][data-part='control'] [data-variant~='borderless']),
+  :where([data-scope='select'][data-part='control'] [data-variant~='borderless']):hover,
+  :where([data-scope='select'][data-part='control'] [data-variant~='borderless']):active,
+  :where([data-scope='select'][data-part='control'] [data-variant~='borderless']):focus {
+    border: transparent;
+    background: transparent;
+    outline:none;
+  }
 }

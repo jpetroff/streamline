@@ -1,3 +1,6 @@
+@import "./components/css/default/tokens.css";
+@import "./components/css/default/base.css";
+
 @layer spark.base {
 	:where([data-layout~='nav-header']) {
 		padding-block: var(--space-layout-minor) 0;
@@ -10,5 +13,23 @@
 
 	:where(tr[data-table='row']:last-child) {
 		border-bottom: none;
+	}
+}
+
+@layer spark.components {
+	:where([data-block~='terminal']) {
+		font-family: var(--font-family-mono);
+		line-height: initial;
+	}
+
+	:where([data-block~='terminal'])
+	:where([data-scope='select'], button.spark-button) {
+		font-family: var(--font-family-mono);
+		line-height: var(--line-height-control);
+
+		& :where(.monospace-select-indicator) {
+			/* font-size: var(--font-size-caption); */
+			font-size: calc(2.5 * var(--space-unit));
+		}
 	}
 }

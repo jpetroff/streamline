@@ -31,6 +31,7 @@
   }
 
   :where(kbd) {
+    letter-spacing: 4%;
     font-family:
       system-ui,
       -apple-system,

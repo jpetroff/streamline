@@ -95,7 +95,7 @@
 <style>
   .sidebar { gap: var(--space-section-gap); container-type: inline-size; }
   .sidebar :global(#column-paths) { max-block-size: 24dvh; }
-  .sidebar :global(.line-numbers) { border: 0; inline-size: 3ch; }
+  /* .sidebar :global(.line-numbers) { border: 0; inline-size: 3ch; } */
   .gutter > div { width: auto; }
   #columns-validation:empty { display: none; }
   @media (max-width: 32rem) {

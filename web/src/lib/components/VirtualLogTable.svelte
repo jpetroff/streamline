@@ -445,9 +445,9 @@
           <Table.HeaderCell data-layout="row" role="columnheader">
             <span data-layout="grow" class="truncate" title={column.path}>{column.path}</span>
             {#if isDateColumnPath(column.path)}
-              <NativeSelect value={column.dateFormat} parts={{ control: { class: 'date-format' } }}
+              <NativeSelect  parts={{ control: { class: 'date-format', 'data-variant': 'borderless' } }}
                 onchange={event => onDateFormatChange(index, event.currentTarget.value as DateDisplayFormat)}
-                aria-label={`Date display for ${column.path}`} title="Date display format">
+              >
                 {#each DATE_FORMAT_OPTIONS as option}<option value={option.value}>{option.label}</option>{/each}
               </NativeSelect>
             {/if}
@@ -527,7 +527,7 @@
     line-height: var(--line-height-caption);
     border-right: var(--size-border) solid var(--color-border-divider);
   }
-  .fill :global(th) { position: relative; height: calc(var(--size-row-min) + 2 * var(--space-unit)); }
+  .fill :global(th) { position: relative; height: var(--size-row-min); }
   .fill :global(.date-format) { width: min(50%, 7rem); font-family: var(--font-family-ui); }
   .fill :global(.table-viewport) {
     display: block;
@@ -562,7 +562,7 @@
   .fill :global(.resize-handle) {
     position: absolute;
     inset: 0 0 0 auto;
-    inline-size: 6px;
+    inline-size: 4px;
     block-size: 100%;
     cursor: col-resize;
     touch-action: none;

@@ -110,11 +110,11 @@
       </NativeSelect>
     </div> -->
     {#if selected.id !== 'stdin'}
-      <form data-layout="wide column" data-spark-layer="1" class="bar" aria-label="Run command" onsubmit={event => { event.preventDefault(); run(); }}>
+      <form data-layout="wide column" data-spark-layer="0" class="bar" data-block="terminal" aria-label="Run command" onsubmit={event => { event.preventDefault(); run(); }}>
         <Textarea id="command-input" aria-label="Command" bind:ref={commandInput} value={selected.command}
           oninput={event => tabs.patch(selected.id, { command: event.currentTarget.value })}
           rows={2} placeholder="ssh -o BatchMode=yes host 'journalctl -f -o json --no-pager'" spellcheck={false}
-          parts={{ control: { class: 'command-editor' } }} />
+          parts={{ control: { class: 'command-editor', 'data-variant': 'borderless' } }} />
         <div data-layout="row">
           <Button type="submit" disabled={!!selected.pending || !selected.command.trim()}>
             {selected.pending === 'run' ? 'Starting…' : 'Run'}
@@ -124,14 +124,17 @@
             <option value="auto">Auto</option><option value="text">Text</option><option value="json-document">JSON document</option>
           </Select> -->
           <Select 
-            value={selected.mode} 
+            value={selected.mode}
+            parts={{ trigger: { 'data-variant': 'borderless' } }}
             onchange={event => tabs.patch(selected.id, { mode: event.currentTarget.value as SourceMode })}
             items={[
               { value: 'auto', label: 'Auto'},
               { value: 'text', label: 'Text'},
               { value: 'json-document', label: 'JSON document'}
             ]}
-          />
+          >
+            {#snippet indicator()}<span class='monospace-select-indicator'>▼</span>{/snippet}
+          </Select>
           <p class="muted">&nbsp;{selected.mode === 'auto' ? 'Auto detects structured logs; plain output appears when the command ends. Choose Text to view every line live.' : selected.mode === 'json-document' ? 'JSON document displays one row per object after the complete input is validated at EOF.' : 'Text displays each output line immediately.'}</p>
         </div>
       </form>

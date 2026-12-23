@@ -59,7 +59,8 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
-    align-items: flex-start;
+    /* align-items: flex-start; */
+    align-items: center;
     gap: var(--s-combo--gap, var(--space-content-gap));
     min-block-size: var(--size-row-min);
     min-inline-size: 0;

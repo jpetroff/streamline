@@ -51,10 +51,10 @@
 
     /* Page plane, and the root surface.
        Used by: the document root (base.css), any element with data-spark-layer="0". */
-    --color-background-layer-0: var(--color-stone-neutral-900);
+    --color-background-layer-0: var(--color-stone-neutral-940);
     /* First raised plane, such as a sidebar or card. No built-in component sets it.
        Used by: app regions marked data-spark-layer="1". */
-    --color-background-layer-1: var(--color-stone-neutral-825);
+    --color-background-layer-1: var(--color-stone-neutral-850);
     /* Second raised plane, such as a card inside a sidebar. No built-in component sets it.
        Used by: app regions marked data-spark-layer="2". */
     --color-background-layer-2: var(--color-stone-neutral-775);
@@ -83,7 +83,7 @@
 
     /* Body text, labels, values and titles.
        Used by: Field.Input value, Dialog.Content text, Menu.Content text; also the page root. */
-    --color-text-primary: var(--color-stone-neutral-225);
+    --color-text-primary: var(--color-stone-neutral-175);
     /* Supporting copy, one step quieter than primary.
        Used by: Field.HelperText, Dialog.Description, Menu.ItemGroupLabel. */
     --color-text-secondary: var(--color-stone-neutral-375);
@@ -107,7 +107,7 @@
     --color-text-link-pressed: var(--color-primary-125);
     /* Standard icon color, applied to every data-slot="icon" element.
        Used by: icons in Button and Field (base.css), Menu.ItemIndicator, Switch.Control. */
-    --color-icon-default: var(--color-stone-neutral-225);
+    --color-icon-default: var(--color-stone-neutral-175);
     /* An icon-only control's icon under the pointer, when hover only changes the foreground.
        Used by: icon-only Button variant="inline", such as clear and visibility buttons. */
     --color-icon-hover: var(--color-stone-neutral-75);
@@ -467,7 +467,7 @@
     --font-family-ui: 'PT Root UI', ui-sans-serif,  system-ui, sans-serif;
     /* Code and data font.
        Used by: code, kbd, pre and samp elements (base.css), the whole JsonTreeView. */
-    --font-family-mono: 'JetBrains Mono', 'Roboto Mono', ui-monospace, monospace;
+    --font-family-mono: 'Roboto Mono', ui-monospace, monospace;
     /* Weight of running text, and of a quiet aside inside a heavier label.
        Used by: body text (the browser default), the Tailwind adapter (font-spark-body). */
     --font-weight-body: 300;

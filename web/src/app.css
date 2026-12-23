@@ -36,8 +36,7 @@ pre, .spark-field-textarea { font: var(--font-size-caption)/var(--line-height-bo
 .line-numbers {
   align-self: stretch;
   position: relative;
-  inline-size: 4ch;
-  border-inline-end: var(--size-border) solid var(--color-border-divider);
+  inline-size: calc(var(--space-row-inline) * 2 + 2ch);
 }
 .gutter {
   position: absolute;
