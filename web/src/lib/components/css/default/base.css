@@ -241,7 +241,7 @@
       mask-image: var(--s-mask-tl), var(--s-mask-bl), var(--s-mask-br), var(--s-mask-tr);
       position: absolute;
       background-color: var(--color-icon-default);
-      mask-size: 8px 8px;
+      mask-size: 6px 6px;
       mask-repeat: no-repeat;
       inset: -1px;
       mask-position:
